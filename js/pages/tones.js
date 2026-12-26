@@ -1,6 +1,6 @@
 // Khóa thanh điệu 7 ngày + luyện thanh hay nhầm.
 import { h, clear, pageHead, notice, toast, icon, shuffle } from '../ui.js';
-import { speak, stopSpeaking, hasZhVoice } from '../tts.js';
+import { sayHuman, loadClips, stopSpeaking, hasZhVoice } from '../tts.js';
 import { getProgress, updateProgress } from '../storage.js';
 import { completeTask, nextToneDay, today, PASS } from '../plan.js';
 import { TONES, SINGLES, PAIRS, SANDHI3, BUYI, DAYS } from '../tone-data.js';
@@ -34,11 +34,11 @@ function questions(kind, tones) {
 }
 
 export async function render(root, params, ctx) {
-  const voice = await hasZhVoice().catch(() => false);
+  const [voice, clips] = await Promise.all([hasZhVoice().catch(() => false), loadClips()]);
   if (!ctx.isCurrent()) return;
   const d = params.day;
   root.append(pageHead('Nền tảng', '声调', 'Thanh điệu', 'Bảy buổi ngắn để tai phân biệt được bốn thanh. Đeo tai nghe thì dễ hơn.'));
-  if (!voice) { root.append(notice('warn', '🔇', 'Máy chưa có giọng đọc tiếng Trung nên chưa luyện nghe được. ', h('a', { href: '#/settings' }, 'Xem cách cài giọng'))); return; }
+  if (!voice && !Object.keys(clips).length) { root.append(notice('warn', '🔇', 'Máy chưa có giọng đọc tiếng Trung nên chưa luyện nghe được. ', h('a', { href: '#/settings' }, 'Xem cách cài giọng'))); return; }
   if (d === 'weak') return drill(root, { title: 'Luyện thanh hay nhầm', learn: 'Câu hỏi tập trung vào các thanh bạn sai nhiều.', kind: 'weak' }, 'weak', ctx);
   if (/^[1-7]$/.test(d || '')) return drill(root, DAYS[d - 1], Number(d), ctx);
   return overview(root, ctx);
@@ -50,10 +50,11 @@ function weakTones(stats) {
 }
 
 function overview(root) {
+  const credit = h('p', { class: 'small muted', style: { marginTop: '16px' } }, 'Âm đơn và phần lớn từ đôi là giọng người thật, từ ', h('a', { href: 'https://github.com/hugolpz/audio-cmn', target: '_blank', rel: 'noopener' }, 'Audio-CMN'), ' (Chen Wang, Yue Tan, Nicolas Vion, Hugo Lopez), giấy phép CC BY-SA 4.0. Vài từ còn thiếu dùng giọng máy.');
   const p = getProgress();
   const next = nextToneDay(p);
   root.append(h('div', { class: 'grid c4' }, [1, 2, 3, 4].map((t) => h('div', { class: 'card' },
-    h('div', { class: 'row between' }, h('strong', null, TONES[t].name), h('button', { class: 'btn sm round', 'aria-label': `Nghe ${TONES[t].name}`, onclick: () => { stopSpeaking(); speak(SINGLES[t - 1][0], { rate: 0.7 }).catch((e) => toast(e.message, 'err')); } }, icon('speaker'))),
+    h('div', { class: 'row between' }, h('strong', null, TONES[t].name), h('button', { class: 'btn sm round', 'aria-label': `Nghe ${TONES[t].name}`, onclick: () => sayHuman(SINGLES[t - 1][0]).catch((e) => toast(e.message, 'err')) }, icon('speaker'))),
     h('div', { style: { color: 'var(--red)', margin: '8px 0' } }, curve(t, 90)),
     h('div', { class: 'zh' }, SINGLES[t - 1][1], ' ', SINGLES[t - 1][0]),
     h('div', { class: 'small muted' }, TONES[t].tip)))));
@@ -71,6 +72,7 @@ function overview(root) {
       const bad = Object.entries(x.r).filter(([k]) => Number(k) !== x.t).sort((a, b) => b[1] - a[1])[0];
       return h('div', { class: 'kv' }, h('strong', null, TONES[x.t].name), h('span', { class: 'small muted' }, x.n ? `đúng ${pct(x.ok, x.n)}%${bad ? `, hay nhầm sang ${TONES[bad[0]].name.toLowerCase()}` : ''}` : 'chưa có dữ liệu'));
     }), h('a', { class: 'btn', style: { marginTop: '12px' }, href: '#/tones/weak' }, 'Luyện thanh hay nhầm')));
+  root.append(credit);
 }
 
 function drill(root, day, no, ctx) {
@@ -85,7 +87,7 @@ function drill(root, day, no, ctx) {
   const miss = [];
   const stage = h('div', { class: 'card', style: { maxWidth: '640px', margin: '0 auto' } });
   root.append(h('div', { class: 'row', style: { marginBottom: '12px' } }, h('a', { class: 'btn sm ghost', href: '#/tones' }, '‹ Tất cả buổi'), h('strong', null, typeof no === 'number' ? `Ngày ${no}. ${day.title}` : day.title)), stage);
-  const play = (rate) => { stopSpeaking(); speak(qs[i].zh, { rate, speaker: i % 3 === 2 ? '男' : '女' }).catch((e) => toast(e.message, 'err')); };
+  const play = (slow) => sayHuman(qs[i].zh, { slow: !!slow, speaker: i % 3 === 2 ? '男' : '女' }).catch((e) => toast(e.message, 'err'));
   const label = (o) => (/^\d$/.test(o) ? h('span', { class: 'row', style: { gap: '8px' } }, curve(o, 34), TONES[o].name) : /^\d-\d$/.test(o) ? h('span', { class: 'row', style: { gap: '8px' } }, curves(o, 26), o) : h('strong', null, o));
   const intro = () => clear(stage).append(h('h3', null, day.title), h('p', null, day.learn),
     (day.tones || []).map((t) => h('div', { class: 'row', style: { margin: '8px 0' } }, h('span', { style: { color: 'var(--red)' } }, curve(t, 50)), h('div', { style: { flex: '1 1 200px' } }, h('strong', null, `${TONES[t].name}: ${TONES[t].shape}`), h('div', { class: 'small muted' }, TONES[t].tip)))),
@@ -100,14 +102,14 @@ function drill(root, day, no, ctx) {
     if (ok) right++; else miss.push(q);
     if (q.heard) updateProgress((p) => { const s = p.tones.stats; s[q.ans] = s[q.ans] || {}; s[q.ans][o] = (s[q.ans][o] || 0) + 1; });
     show();
-    if (!ok) play(0.7);
+    if (!ok) play(true);
   };
   const next = () => { if (picked == null) return; picked = null; i++; if (i >= qs.length) return finish(); show(); play(); };
   const show = () => {
     const q = qs[i];
     clear(stage).append(
       h('div', { class: 'progress', style: { marginBottom: '16px' } }, h('i', { style: { width: `${(100 * i) / qs.length}%` } })),
-      h('div', { class: 'row', style: { justifyContent: 'center', marginBottom: '14px' } }, h('button', { class: 'btn primary', onclick: () => play() }, icon('speaker'), ' Nghe'), h('button', { class: 'btn', onclick: () => play(0.55) }, 'Nghe chậm')),
+      h('div', { class: 'row', style: { justifyContent: 'center', marginBottom: '14px' } }, h('button', { class: 'btn primary', onclick: () => play() }, icon('speaker'), ' Nghe'), h('button', { class: 'btn', onclick: () => play(true) }, 'Nghe chậm')),
       q.show ? h('div', { style: { textAlign: 'center', marginBottom: '10px' } }, h('span', { class: 'zh', style: { fontSize: '2rem' } }, q.zh), h('div', { class: 'small muted' }, q.vi)) : null,
       h('p', { style: { textAlign: 'center' } }, q.say),
       h('div', { class: 'choices', style: { justifyContent: 'center' } }, q.opts.map((o, k) => h('button', { class: `choice${picked != null ? (o === q.ans ? ' is-right' : o === picked ? ' is-wrong' : '') : ''}`, disabled: picked != null, onclick: () => choose(o) }, h('span', { class: 'k' }, k + 1), label(o)))),
@@ -128,7 +130,7 @@ function drill(root, day, no, ctx) {
       h('p', null, pass ? `Đúng ${right}/${qs.length} câu.` : `Đúng ${right}/${qs.length} câu. Cần ${PASS}% để sang buổi sau, nghe lại một lượt nữa nhé.`),
       no === 7 && first != null ? h('p', { class: 'muted' }, `Ngày đầu bạn được ${first}%.`) : null,
       h('div', { class: 'row', style: { justifyContent: 'center' } }, h('button', { class: `btn${pass ? '' : ' primary'}`, onclick: () => { stopSpeaking(); clear(root); ctx.navigate(location.hash); } }, 'Làm lại'), h('a', { class: `btn${pass ? ' primary' : ''}`, href: today() ? '#/today' : '#/tones' }, today() ? 'Về bài hôm nay' : 'Về danh sách')),
-    ), miss.length ? h('div', null, h('h3', null, 'Nghe lại câu sai'), h('div', { class: 'vocab-chips' }, [...new Map(miss.map((q) => [q.zh, q])).values()].map((q) => h('button', { class: 'vchip', onclick: () => { stopSpeaking(); speak(q.zh, { rate: 0.7 }).catch(() => {}); } }, h('span', { class: 'zh' }, q.zh), h('span', { class: 'small' }, q.py))))) : null);
+    ), miss.length ? h('div', null, h('h3', null, 'Nghe lại câu sai'), h('div', { class: 'vocab-chips' }, [...new Map(miss.map((q) => [q.zh, q])).values()].map((q) => h('button', { class: 'vchip', onclick: () => sayHuman(q.zh).catch(() => {}) }, h('span', { class: 'zh' }, q.zh), h('span', { class: 'small' }, q.py))))) : null);
   };
   const onKey = (e) => {
     if (!started || e.target.matches('input,textarea,select')) return;

@@ -2,7 +2,7 @@ import { SHARED_AI_URL } from '../config.js';
 import { h, clear, pageHead, toast, notice, confirmDialog } from '../ui.js';
 import { getSettings, setSettings } from '../settings.js';
 import { testKey } from '../gemini.js';
-import { zhVoices, speak, ttsSupported, voiceFor } from '../tts.js';
+import { zhVoices, speak, ttsSupported, voiceFor, isPoor } from '../tts.js';
 import { recognitionSupported, recorderSupported } from '../speech.js';
 import { exportAll, importAll, clearAll, storageAvailable } from '../storage.js';
 
@@ -74,7 +74,7 @@ export async function render(root) {
       h('li', null, 'Android: Cài đặt → Hệ thống → Ngôn ngữ → Chuyển văn bản thành giọng nói → cài dữ liệu tiếng Trung.'),
       h('li', null, 'iPhone/Mac: Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Trung.'),
       h('li', null, 'Cách nhanh nhất: dùng Microsoft Edge (có sẵn giọng Xiaoxiao/Yunxi tự nhiên).')))));
-  const opts = (cur) => [h('option', { value: '' }, 'Tự động'), ...voices.map((v) => h('option', { value: v.voiceURI, selected: v.voiceURI === cur || v.name === cur }, `${v.name} (${v.lang})`))];
+  const opts = (cur) => [h('option', { value: '' }, 'Tự động'), ...voices.map((v) => h('option', { value: v.voiceURI, selected: v.voiceURI === cur || v.name === cur }, `${v.name} (${v.lang})${isPoor(v) ? ' · nghe cứng' : ''}`))];
   const vf = h('select', { class: 'select', style: { width: '100%' } }, opts(s.voiceFemale));
   const vm = h('select', { class: 'select', style: { width: '100%' } }, opts(s.voiceMale));
   const vn = h('select', { class: 'select', style: { width: '100%' } }, opts(s.voiceNarrator));
