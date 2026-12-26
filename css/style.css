@@ -233,6 +233,7 @@ label.field > span { display: block; font-weight: 600; font-size: .9rem; margin-
 }
 .card.flat { box-shadow: none; }
 .card + .card { margin-top: 16px; }
+.grid > .card + .card { margin-top: 0; }
 .grid { display: grid; gap: 16px; }
 .grid.c2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
 .grid.c3 { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
