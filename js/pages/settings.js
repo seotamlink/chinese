@@ -55,7 +55,7 @@ export async function render(root) {
     h('div', { class: 'grid c2' },
       h('label', { class: 'field' }, h('span', null, 'Số từ mới mỗi ngày'),
         h('select', { class: 'select', onchange: (e) => { setSettings({ wordsPerDay: Number(e.target.value) }); toast('Áp dụng từ ngày học kế tiếp', 'ok'); } }, [4, 5, 6, 8, 10, 12].map((n) => h('option', { value: n, selected: Number(s.wordsPerDay) === n }, `${n} từ`))),
-        h('div', { class: 'hint' }, 'Bảy ngày đầu học thanh điệu nên chỉ một nửa số từ.')),
+        h('div', { class: 'hint' }, 'Bài hôm nay giữ nguyên, ngày sau mới đổi.')),
       h('label', { class: 'field' }, h('span', null, 'Ngày chỉ ôn, không học từ mới'),
         h('select', { class: 'select', onchange: (e) => { setSettings({ restDay: Number(e.target.value) }); toast('Áp dụng từ ngày học kế tiếp', 'ok'); } }, [[0, 'Chủ nhật'], [1, 'Thứ Hai'], [2, 'Thứ Ba'], [3, 'Thứ Tư'], [4, 'Thứ Năm'], [5, 'Thứ Sáu'], [6, 'Thứ Bảy'], [-1, 'Không có']].map(([v, l]) => h('option', { value: v, selected: Number(s.restDay) === v }, l)))))));
 
