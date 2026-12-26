@@ -4,6 +4,7 @@ import { getVocab } from '../data.js';
 import { hasKey } from '../settings.js';
 import { generate } from '../gemini.js';
 import { getProgress, updateProgress, pushLimited } from '../storage.js';
+import { completeTask, planPool } from '../plan.js';
 import { vocabState, review } from '../srs.js';
 import { speak, stopSpeaking, hasZhVoice } from '../tts.js';
 import { levelName, dataProblem } from './common.js';
@@ -24,7 +25,8 @@ export function parsePinyin(s) {
   }
   return { letters, tones };
 }
-export function checkPinyin(target, answer) {
+export function checkPinyin(target, answer, alt) {
+  if (alt && checkPinyin(alt, answer).ok) return { ok: true, note: '' };
   const t = parsePinyin(target), a = parsePinyin(answer);
   if (!a.letters) return { ok: false, note: 'Chưa trả lời.' };
   if (a.letters !== t.letters) return { ok: false, note: 'Sai vần hoặc phụ âm.' };
@@ -76,7 +78,9 @@ function setup(root, words, voice, lv, ctx, signal) {
     week: ['Từ học 7 ngày qua', since(startOfDay(6))],
     all: ['Mọi từ đã học', words.filter((w) => st[w.id]?.reviews || st[w.id]?.known)],
   };
-  let pick = ['today', 'week', 'all'].find((k) => src[k][1].length >= POOL_MIN) || 'range';
+  const plan = new URLSearchParams(location.hash.split('?')[1] || '').get('src') === 'plan' ? planPool(words) : null;
+  if (plan) src.plan = ['Bài hôm nay', plan];
+  let pick = plan && plan.length >= POOL_MIN ? 'plan' : ['today', 'week', 'all'].find((k) => src[k][1].length >= POOL_MIN) || 'range';
   const from = h('input', { class: 'input', type: 'number', min: '1', max: String(words.length), value: '1', style: { width: '96px' }, 'aria-label': 'Từ số' });
   const to = h('input', { class: 'input', type: 'number', min: '1', max: String(words.length), value: String(Math.min(10, words.length)), style: { width: '96px' }, 'aria-label': 'Đến số' });
   const rangeRow = h('div', { class: 'row', style: { marginTop: '12px' } }, 'Từ số', from, 'đến', to, h('span', { class: 'small muted' }, `trong ${words.length} từ, theo thứ tự ở trang Từ vựng`));
@@ -96,7 +100,7 @@ function setup(root, words, voice, lv, ctx, signal) {
       pool = words.slice(a - 1, b);
     }
     if (pool.length < POOL_MIN) { toast(`Cần ít nhất ${POOL_MIN} từ để ra đề.`, 'err'); return; }
-    runTest(root, buildTest(pool, words, voice), lv, signal, () => ctx.navigate('#/ai-check'));
+    runTest(root, buildTest(pool, words, voice), lv, signal, () => ctx.navigate(plan ? '#/ai-check?src=plan' : '#/ai-check'), pick === 'plan');
   };
   clear(root).append(h('div', { class: 'card' },
     h('h3', null, 'Kiểm tra những từ nào?'),
@@ -139,7 +143,7 @@ export function buildTest(pool, all, voice) {
 
 const isOpen = (q) => q.kind === 'translate' || q.kind === 'sentence';
 
-function runTest(root, qs, lv, signal, again) {
+function runTest(root, qs, lv, signal, again, fromPlan) {
   clear(root);
   const card = h('div', { class: 'card' });
   const err = h('div');
@@ -182,7 +186,7 @@ function runTest(root, qs, lv, signal, again) {
       return;
     }
     if (signal.aborted) return;
-    showResult(root, qs, ai, lv, again);
+    showResult(root, qs, ai, lv, again, fromPlan);
   });
   root.append(card, h('div', { style: { margin: '16px 0' } }, err), h('div', { class: 'row' }, btn, h('button', { class: 'btn ghost', onclick: again }, 'Bỏ bài này')));
   window.scrollTo(0, 0);
@@ -191,7 +195,7 @@ function runTest(root, qs, lv, signal, again) {
 async function gradeTest(qs, lv, signal) {
   for (const q of qs) {
     if (q.opts) q.res = { score: q.ans === q.w.id ? 10 : 0 };
-    else if (q.kind === 'pinyin') { const r = checkPinyin(q.w.pinyin, q.ans); q.res = { score: r.ok ? 10 : 0, note: r.note }; }
+    else if (q.kind === 'pinyin') { const r = checkPinyin(q.w.pinyin, q.ans, q.w.pinyin_alt); q.res = { score: r.ok ? 10 : 0, note: r.note }; }
     else q.res = q.ans ? null : { score: 0, note: 'Chưa trả lời.' };
   }
   const open = qs.filter((q) => isOpen(q) && q.ans);
@@ -227,7 +231,7 @@ function practiceBox(items) {
   return rows.length ? h('div', { class: 'card' }, h('h3', null, 'Luyện thêm chỗ yếu'), rows.map((p) => h('details', { style: { padding: '8px 0' } }, h('summary', { style: { cursor: 'pointer' } }, str(p.vi)), pair('Đáp án:', p.zh, p.pinyin)))) : null;
 }
 
-function showResult(root, qs, ai, lv, again) {
+function showResult(root, qs, ai, lv, again, fromPlan) {
   const graded = qs.filter((q) => q.res);
   const skipped = qs.length - graded.length;
   const score = Math.round((graded.reduce((s, q) => s + q.res.score, 0) / (graded.length * 10)) * 100);
@@ -235,6 +239,7 @@ function showResult(root, qs, ai, lv, again) {
   const miss = [...new Map(graded.filter((q) => q.res.score < 6).map((q) => [q.w.id, q.w])).values()];
   for (const w of miss) review(w.id, 0); // đưa về hộp 0 để ôn lại ngay
   updateProgress((p) => pushLimited(p.aichecks, { kind: 'test', date: new Date().toISOString(), level: String(lv), score, graded: graded.length, count: qs.length, miss: miss.map((w) => w.hanzi), summary: str(ai?.summary_vi) }, 100));
+  if (fromPlan) completeTask('test', { score, miss: miss.map((w) => w.id) });
   clear(root).append(
     h('div', { class: 'card result-hero' },
       h('div', { class: 'score' }, score, h('small', null, '/100')),
@@ -244,6 +249,7 @@ function showResult(root, qs, ai, lv, again) {
       skipped ? h('p', { class: 'small muted' }, `Điểm chỉ tính ${graded.length} câu. ${skipped} câu tự viết chưa chấm vì chưa có API key.`) : null,
       h('div', { class: 'row', style: { justifyContent: 'center' } },
         miss.length ? h('a', { class: 'btn primary', href: `#/vocab/${encodeURIComponent(lv)}?tab=srs` }, `Ôn ${miss.length} từ sai`) : null,
+        fromPlan ? h('a', { class: 'btn', href: '#/today' }, 'Về bài hôm nay') : null,
         h('button', { class: 'btn', onclick: again }, 'Làm bài khác'))),
     h('div', { class: 'card' }, h('h3', null, 'Xem lại từng câu'), qs.map(reviewRow)),
     practiceBox(ai?.practice));
@@ -300,7 +306,7 @@ function writeView(root, lv) {
     try {
       const r = await gradeWriting({ task: task.value.trim(), text: t, img, lv, signal: abort.signal });
       if (abort.signal.aborted) return;
-      showWriting(out, r, lv);
+      showWriting(out, r, lv, !!img);
     } catch (e) { if (abort.signal.aborted) return; out.append(notice('err', '⚠️', e.message)); }
     btn.disabled = false; clear(btn).append('Chấm bài');
   });
@@ -330,14 +336,14 @@ async function gradeWriting({ task, text, img, lv, signal }) {
   return r;
 }
 
-function showWriting(out, r, lv) {
+function showWriting(out, r, lv, fromImage) {
   const score = Math.round(clamp10(r.score) * 10);
   updateProgress((p) => pushLimited(p.aichecks, { kind: 'write', date: new Date().toISOString(), level: String(lv), score, miss: [], summary: str(r.summary_vi) }, 100));
   clear(out).append(
     h('div', { class: 'card' },
       h('div', { class: 'row' }, h('h3', { style: { margin: 0 } }, `${score}/100`), h('span', { class: `badge ${score >= PASS ? 'jade' : 'gold'}` }, score >= PASS ? 'Tốt' : 'Cần sửa thêm')),
       str(r.summary_vi) ? h('p', null, str(r.summary_vi)) : null,
-      str(r.transcript) ? h('p', { class: 'small' }, h('span', { class: 'muted' }, 'AI đọc được từ ảnh: '), h('span', { class: 'zh' }, str(r.transcript))) : null,
+      fromImage && str(r.transcript) ? h('p', { class: 'small' }, h('span', { class: 'muted' }, 'AI đọc được từ ảnh: '), h('span', { class: 'zh' }, str(r.transcript))) : null,
       list(r.sentences).map((s, i) => h('div', { class: `q ${s.ok === true ? 'correct' : 'wrong'}` },
         h('div', { class: 'q-head' }, h('span', { class: 'q-no' }, i + 1), h('span', { class: 'zh' }, str(s.you))),
         str(s.explain_vi) ? h('div', null, str(s.explain_vi)) : null,

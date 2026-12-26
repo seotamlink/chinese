@@ -49,6 +49,16 @@ export async function render(root) {
         h('li', null, h('div', null, 'Dán vào ô bên cạnh → bấm ', h('strong', null, 'Lưu'), ' rồi ', h('strong', null, 'Kiểm tra key'), '.'))),
       h('p', { class: 'small muted', style: { marginTop: '12px' } }, 'Gói miễn phí có giới hạn số lượt mỗi phút/ngày — đủ cho học cá nhân. Không chia sẻ key cho người khác. Trên máy dùng chung, hãy xóa key sau khi học.'))));
 
+  // ---------- Lịch học ----------
+  root.append(h('div', { class: 'spacer' }), h('div', { class: 'card' },
+    h('h2', null, '🗓 Lịch học mỗi ngày'),
+    h('div', { class: 'grid c2' },
+      h('label', { class: 'field' }, h('span', null, 'Số từ mới mỗi ngày'),
+        h('select', { class: 'select', onchange: (e) => { setSettings({ wordsPerDay: Number(e.target.value) }); toast('Áp dụng từ ngày học kế tiếp', 'ok'); } }, [4, 5, 6, 8, 10, 12].map((n) => h('option', { value: n, selected: Number(s.wordsPerDay) === n }, `${n} từ`))),
+        h('div', { class: 'hint' }, 'Bảy ngày đầu học thanh điệu nên chỉ một nửa số từ.')),
+      h('label', { class: 'field' }, h('span', null, 'Ngày chỉ ôn, không học từ mới'),
+        h('select', { class: 'select', onchange: (e) => { setSettings({ restDay: Number(e.target.value) }); toast('Áp dụng từ ngày học kế tiếp', 'ok'); } }, [[0, 'Chủ nhật'], [1, 'Thứ Hai'], [2, 'Thứ Ba'], [3, 'Thứ Tư'], [4, 'Thứ Năm'], [5, 'Thứ Sáu'], [6, 'Thứ Bảy'], [-1, 'Không có']].map(([v, l]) => h('option', { value: v, selected: Number(s.restDay) === v }, l)))))));
+
   // ---------- Giọng đọc ----------
   const voiceCard = h('div', { class: 'card' }, h('h2', null, '🔊 Giọng đọc & nhận dạng giọng nói'));
   root.append(h('div', { class: 'spacer' }), voiceCard);

@@ -25,7 +25,8 @@ export async function render(root, params, ctx) {
       h('h1', null, 'Tiếng Trung ', h('em', null, 'không khó'), '.'),
       h('p', null, 'Học từ vựng bằng thẻ ghi nhớ, luyện nghe – nói – đọc – viết đúng dạng đề HSK, trò chuyện với AI và thi thử có chấm điểm. Miễn phí, chạy ngay trên trình duyệt.'),
       h('div', { class: 'row' },
-        h('a', { class: 'btn primary lg', href: `#/vocab/${encodeURIComponent(lv)}` }, 'Học từ vựng ' + levelName(ctx, lv)),
+        h('a', { class: 'btn primary lg', href: '#/today' }, 'Học bài hôm nay'),
+        h('a', { class: 'btn lg', href: `#/vocab/${encodeURIComponent(lv)}` }, 'Từ vựng ' + levelName(ctx, lv)),
         h('a', { class: 'btn lg', href: '#/exam' }, 'Thi thử'))),
   );
 

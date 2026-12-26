@@ -32,7 +32,7 @@ export async function render(root, params, ctx) {
 }
 
 // ---------- Khung luyện viết dùng chung ----------
-function makePractice(panel, onProgress) {
+export function makePractice(panel, onProgress) {
   let writer = null; let HanziWriter = null; let current = null;
   const colors = () => {
     const cs = getComputedStyle(document.documentElement);

@@ -38,8 +38,9 @@ export async function render(root, params, ctx) {
   root.append(speak.length ? table(['Ngày', 'Loại', 'Bài', 'Điểm'], speak.map((e) => [fmtDate(e.date), e.kind, e.title || e.id, e.max ? `${e.score}/${e.max}` : `${e.score}%`])) : h('p', { class: 'muted' }, 'Chưa có.'));
 
   // Chỉ tải file từ vựng của cấp đã học (tránh tải file lớn như HSK 7–9 khi không cần)
+  // Mã từ mang cấp cũ, còn cấp hiện tại theo đề cương mới, nên nạp mọi cấp 1-6 khi đã có tiến độ
   const ids = Object.keys(p.vocab || {});
-  const studied = (l) => ids.some((id) => id.startsWith(`hsk${levelKey(l)}-`));
+  const studied = (l) => ids.length && (levelKey(l) !== '7-9' || ids.some((id) => /^hsk([5-6]|7-9)-/.test(id)));
   const res = await settle(ctx.levels.map((l) => (studied(l) ? getVocab(levelKey(l)) : Promise.resolve(null))));
   if (!ctx.isCurrent()) return;
   vbox.replaceChildren(...ctx.levels.map((l, i) => {

@@ -38,14 +38,16 @@ export async function render(root, params, ctx) {
   const tabs = h('div', { class: 'tabs', role: 'tablist' });
   const body = h('div');
   root.append(info, tabs, body);
-  const TABS = [['list', 'Danh sách'], ['cards', 'Thẻ ghi nhớ'], ['srs', 'Ôn tập (SRS)']];
+  const extra = Array.isArray(file.extra) ? file.extra : [];
+  const TABS = [['list', 'Danh sách'], ['cards', 'Thẻ ghi nhớ'], ['srs', 'Ôn tập (SRS)'], ...(extra.length ? [['extra', `Ngoài đề cương (${extra.length})`]] : [])];
   let cleanupTab = null;
   const show = (t) => {
     tab = t;
     if (cleanupTab) cleanupTab();
     clear(tabs).append(...TABS.map(([k, l]) => h('button', { class: k === t ? 'on' : '', role: 'tab', 'aria-selected': String(k === t), onclick: () => show(k) }, l)));
     clear(body);
-    cleanupTab = (t === 'list' ? listView : t === 'cards' ? cardsView : srsView)(body, words, drawInfo);
+    if (t === 'extra') body.append(h('p', { class: 'muted' }, 'Từ có trong bộ cũ nhưng không nằm trong đề cương thi HSK mới. Biết thì tốt, không bắt buộc để thi.'));
+    cleanupTab = (t === 'cards' ? cardsView : t === 'srs' ? srsView : listView)(body, t === 'extra' ? extra : words, drawInfo);
   };
   show(TABS.some(([k]) => k === tab) ? tab : 'list');
   return () => cleanupTab && cleanupTab();
