@@ -6,9 +6,12 @@ import { shuffle } from './ui.js';
 
 export const PASS = 80;
 export const TONE_DAYS = 7;
+// Khóa thanh điệu đang tắt. Đổi thành true và thêm lại mục trong NAV (app.js) để bật.
+export const TONE_COURSE = false;
 
 export const today = () => getProgress().daily[dayKey()] || null;
 export function nextToneDay(p = getProgress()) {
+  if (!TONE_COURSE) return null;
   for (let d = 1; d <= TONE_DAYS; d++) if (!p.tones.days[d]?.pass) return d;
   return null;
 }
@@ -19,7 +22,9 @@ export function ensureDay(level, words) {
   const p0 = getProgress();
   const cur = p0.daily[key];
   // Đổi cấp khi chưa làm gì thì soạn lại, đã làm rồi thì giữ nguyên bài của hôm nay
-  if (cur && (cur.level === String(level) || Object.keys(cur.tasks).length)) return cur;
+  // Bài soạn lúc còn khóa thanh điệu chỉ có nửa số từ: chưa học gì thì soạn lại
+  const stale = cur?.tone && !TONE_COURSE;
+  if (cur && ((cur.level === String(level) && !stale) || Object.keys(cur.tasks).length)) return stale ? { ...cur, tone: null } : cur;
   const s = getSettings();
   const prevKey = Object.keys(p0.daily).filter((k) => k < key).sort().pop();
   const prev = prevKey ? p0.daily[prevKey] : null;

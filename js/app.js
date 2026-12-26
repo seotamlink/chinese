@@ -11,7 +11,6 @@ const NAV = [
     { href: '#/vocab', zh: '词', label: 'Từ vựng', match: /^vocab/ },
   ] },
   { group: 'Nền tảng', items: [
-    { href: '#/tones', zh: '调', label: 'Thanh điệu', match: /^tones/ },
     { href: '#/reflex', zh: '句', label: 'Phản xạ câu', match: /^reflex/ },
   ] },
   { group: 'Bốn kỹ năng', items: [
