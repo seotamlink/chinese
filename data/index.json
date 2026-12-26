@@ -25,7 +25,8 @@
           "file": "exams/hsk1-de3.json",
           "title_vi": "Đề thi thử HSK 1 – Đề 3"
         }
-      ]
+      ],
+      "sentences": "sentences/hsk1.json"
     },
     {
       "level": 2,
@@ -49,7 +50,8 @@
           "file": "exams/hsk2-de3.json",
           "title_vi": "Đề thi thử HSK 2 – Đề 3"
         }
-      ]
+      ],
+      "sentences": "sentences/hsk2.json"
     },
     {
       "level": 3,
@@ -73,7 +75,8 @@
           "file": "exams/hsk3-de3.json",
           "title_vi": "Đề thi thử HSK 3 – Đề 3"
         }
-      ]
+      ],
+      "sentences": "sentences/hsk3.json"
     },
     {
       "level": 4,
@@ -97,7 +100,8 @@
           "file": "exams/hsk4-de3.json",
           "title_vi": "Đề thi thử HSK 4 – Đề 3"
         }
-      ]
+      ],
+      "sentences": "sentences/hsk4.json"
     },
     {
       "level": 5,
@@ -121,7 +125,8 @@
           "file": "exams/hsk5-de3.json",
           "title_vi": "Đề thi thử HSK 5 – Đề 3"
         }
-      ]
+      ],
+      "sentences": "sentences/hsk5.json"
     },
     {
       "level": 6,
@@ -145,7 +150,8 @@
           "file": "exams/hsk6-de3.json",
           "title_vi": "Đề thi thử HSK 6 – Đề 3"
         }
-      ]
+      ],
+      "sentences": "sentences/hsk6.json"
     },
     {
       "level": "7-9",
