@@ -1,5 +1,6 @@
 // Đọc tiếng Trung bằng speechSynthesis, phân biệt giọng 男 / 女 / 旁白.
 import { getSettings } from './settings.js';
+import { fetchJSON } from './data.js';
 
 const synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
 export const ttsSupported = () => !!synth && typeof SpeechSynthesisUtterance !== 'undefined';
@@ -22,10 +23,18 @@ export function loadVoices() {
 const isZh = (v) => /^(zh|cmn)([-_](CN|Hans|SG))?/i.test(v.lang) && !/(HK|TW|yue)/i.test(v.lang);
 const anyZh = (v) => /^(zh|cmn|yue)/i.test(v.lang);
 
+// Giọng máy kiểu cũ của macOS và giọng Google trên mạng: nghe méo hoặc cứng, chỉ dùng khi không còn giọng nào khác
+const POOR_RE = /^(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b|google/i;
+export const isPoor = (v) => POOR_RE.test(v.name);
+const FAV_F = [/xiaoxiao/i, /tingting|ting-ting/i, /yu-?shu/i];
+const FAV_M = [/yunxi/i, /li-?mu/i];
+const favorite = (list, favs) => { for (const re of favs) { const v = list.find((x) => re.test(x.name)); if (v) return v; } return null; };
+
 export async function zhVoices() {
   const all = await loadVoices();
   const main = all.filter(isZh);
-  return main.length ? main : all.filter(anyZh);
+  const list = main.length ? main : all.filter(anyZh);
+  return [...list.filter((v) => !isPoor(v)), ...list.filter(isPoor)];
 }
 
 const FEMALE_RE = /(female|woman|xiaoxiao|xiaoyi|xiaohan|xiaomo|xiaorui|xiaoshuang|xiaoxuan|xiaoyan|xiaozhen|huihui|yaoyao|tingting|ting-ting|meijia|sinji|lili|lisa|女)/i;
@@ -44,11 +53,12 @@ export async function voiceFor(speaker) {
   const s = getSettings();
   const list = await zhVoices();
   const byName = (name) => (name ? list.find((v) => v.voiceURI === name || v.name === name) : null);
-  const females = list.filter((v) => guessGender(v) === 'f');
-  const males = list.filter((v) => guessGender(v) === 'm');
-  const female = byName(s.voiceFemale) || females.find((v) => /xiaoxiao|natural|online/i.test(v.name)) || females[0] || list[0] || null;
-  const male = byName(s.voiceMale) || males.find((v) => /yunxi|natural|online/i.test(v.name)) || males[0] || list.find((v) => v !== female) || female;
-  const narrator = byName(s.voiceNarrator) || list.find((v) => v !== female && v !== male) || female;
+  const good = list.some((v) => !isPoor(v)) ? list.filter((v) => !isPoor(v)) : list;
+  const females = good.filter((v) => guessGender(v) === 'f');
+  const males = good.filter((v) => guessGender(v) === 'm');
+  const female = byName(s.voiceFemale) || favorite(good, FAV_F) || females.find((v) => /natural|online/i.test(v.name)) || females[0] || list[0] || null;
+  const male = byName(s.voiceMale) || favorite(good, FAV_M) || males.find((v) => /natural|online/i.test(v.name)) || males[0] || good.find((v) => v !== female) || female;
+  const narrator = byName(s.voiceNarrator) || good.find((v) => v !== female && v !== male) || female;
   if (speaker === '男') {
     // cùng một giọng với nữ → hạ pitch rõ rệt để phân biệt
     return { voice: male, pitch: male === female ? 0.62 : 1 };
@@ -60,9 +70,31 @@ export async function voiceFor(speaker) {
 export async function hasZhVoice() { return (await zhVoices()).length > 0; }
 
 let currentToken = 0;
+let clip = null;
 export function stopSpeaking() {
   currentToken++;
   try { synth && synth.cancel(); } catch { /* bỏ qua */ }
+  if (clip) { clip.pause(); clip = null; }
+}
+
+// ---------- Giọng người thật thu sẵn (data/audio/tones.json, Audio-CMN, CC BY-SA 4.0) ----------
+let clipsP = null;
+export function loadClips() {
+  clipsP = clipsP || fetchJSON('audio/tones.json').then((d) => d.clips || {}).catch(() => { clipsP = null; return {}; });
+  return clipsP;
+}
+// Có bản thu thì phát bản thu, không thì đọc bằng giọng máy
+export async function sayHuman(text, { slow = false, speaker = '女' } = {}) {
+  stopSpeaking();
+  const token = currentToken;
+  const src = (await loadClips())[text];
+  if (token !== currentToken) return false;
+  if (src) {
+    clip = new Audio('data:audio/mpeg;base64,' + src);
+    clip.playbackRate = slow ? 0.65 : 1;
+    try { await clip.play(); return true; } catch (e) { if (token !== currentToken || e.name === 'AbortError') return false; }
+  }
+  return speak(text, { rate: slow ? 0.55 : undefined, speaker, token });
 }
 
 // Đọc một câu. Promise resolve khi xong (hoặc bị dừng → resolve false).

@@ -21,7 +21,14 @@ let cache = null;
 const listeners = new Set();
 
 export function getSettings() {
-  if (!cache) cache = { ...DEFAULTS, ...(load('settings', {}) || {}) };
+  if (!cache) {
+    cache = { ...DEFAULTS, ...(load('settings', {}) || {}) };
+    if (cache.voiceFix !== 1) { // một lần: bỏ giọng máy kiểu cũ đã lưu, để web tự chọn giọng tốt
+      for (const k of ['voiceFemale', 'voiceMale', 'voiceNarrator']) if (/(^|\.)(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b|google/i.test(cache[k])) cache[k] = '';
+      cache.voiceFix = 1;
+      save('settings', cache);
+    }
+  }
   return cache;
 }
 

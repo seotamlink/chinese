@@ -25,14 +25,14 @@ export const SINGLES = [
 // Từ hai âm tiết cho đủ kiểu kết hợp: [từ, pinyin, nghĩa]
 export const PAIRS = {
   '1-1': [['今天', 'jīntiān', 'hôm nay'], ['飞机', 'fēijī', 'máy bay'], ['咖啡', 'kāfēi', 'cà phê']],
-  '1-2': [['中国', 'Zhōngguó', 'Trung Quốc'], ['非常', 'fēicháng', 'rất'], ['今年', 'jīnnián', 'năm nay']],
-  '1-3': [['机场', 'jīchǎng', 'sân bay'], ['身体', 'shēntǐ', 'cơ thể'], ['喝水', 'hē shuǐ', 'uống nước']],
+  '1-2': [['公园', 'gōngyuán', 'công viên'], ['非常', 'fēicháng', 'rất'], ['今年', 'jīnnián', 'năm nay']],
+  '1-3': [['机场', 'jīchǎng', 'sân bay'], ['身体', 'shēntǐ', 'cơ thể'], ['铅笔', 'qiānbǐ', 'bút chì']],
   '1-4': [['工作', 'gōngzuò', 'làm việc'], ['高兴', 'gāoxìng', 'vui'], ['车站', 'chēzhàn', 'bến xe']],
   '2-1': [['明天', 'míngtiān', 'ngày mai'], ['房间', 'fángjiān', 'căn phòng'], ['时间', 'shíjiān', 'thời gian']],
   '2-2': [['学习', 'xuéxí', 'học tập'], ['足球', 'zúqiú', 'bóng đá'], ['银行', 'yínháng', 'ngân hàng']],
   '2-3': [['苹果', 'píngguǒ', 'quả táo'], ['牛奶', 'niúnǎi', 'sữa bò'], ['啤酒', 'píjiǔ', 'bia']],
-  '2-4': [['学校', 'xuéxiào', 'trường học'], ['颜色', 'yánsè', 'màu sắc'], ['牛肉', 'niúròu', 'thịt bò']],
-  '3-1': [['老师', 'lǎoshī', 'thầy cô giáo'], ['北京', 'Běijīng', 'Bắc Kinh'], ['手机', 'shǒujī', 'điện thoại']],
+  '2-4': [['学校', 'xuéxiào', 'trường học'], ['颜色', 'yánsè', 'màu sắc'], ['文化', 'wénhuà', 'văn hóa']],
+  '3-1': [['老师', 'lǎoshī', 'thầy cô giáo'], ['简单', 'jiǎndān', 'đơn giản'], ['火车', 'huǒchē', 'tàu hỏa']],
   '3-2': [['美国', 'Měiguó', 'nước Mỹ'], ['可能', 'kěnéng', 'có thể'], ['旅行', 'lǚxíng', 'du lịch']],
   '3-4': [['考试', 'kǎoshì', 'thi'], ['米饭', 'mǐfàn', 'cơm'], ['请问', 'qǐngwèn', 'xin hỏi']],
   '4-1': [['大家', 'dàjiā', 'mọi người'], ['上班', 'shàngbān', 'đi làm'], ['电梯', 'diàntī', 'thang máy']],
