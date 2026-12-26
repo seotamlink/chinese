@@ -6,7 +6,7 @@ import { zhVoices, speak, ttsSupported, voiceFor } from '../tts.js';
 import { recognitionSupported, recorderSupported } from '../speech.js';
 import { exportAll, importAll, clearAll, storageAvailable } from '../storage.js';
 
-const MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-pro', 'gemini-flash-latest', 'gemini-flash-lite-latest'];
+const MODELS = ['gemini-flash-latest', 'gemini-flash-lite-latest'];
 
 export async function render(root) {
   const s = getSettings();
@@ -15,9 +15,9 @@ export async function render(root) {
 
   // ---------- AI ----------
   const keyInput = h('input', { class: 'input', type: 'password', value: s.geminiKey || '', placeholder: 'Dán API key dạng AIza…', autocomplete: 'off', spellcheck: false, 'aria-label': 'API key Gemini' });
-  const modelInput = h('input', { class: 'input', value: s.geminiModel || 'gemini-2.5-flash', list: 'modelList', 'aria-label': 'Tên model' });
+  const modelInput = h('input', { class: 'input', value: s.geminiModel || 'gemini-flash-latest', list: 'modelList', 'aria-label': 'Tên model' });
   const keyStatus = h('div', { 'aria-live': 'polite' });
-  const saveKey = () => { setSettings({ geminiKey: keyInput.value.trim(), geminiModel: modelInput.value.trim() || 'gemini-2.5-flash' }); toast('Đã lưu cài đặt AI', 'ok'); };
+  const saveKey = () => { setSettings({ geminiKey: keyInput.value.trim(), geminiModel: modelInput.value.trim() || 'gemini-flash-latest' }); toast('Đã lưu cài đặt AI', 'ok'); };
   root.append(h('div', { class: 'grid c2' },
     h('div', { class: 'card' },
       h('h2', null, '🤖 Trí tuệ nhân tạo (Gemini)'),
@@ -26,7 +26,7 @@ export async function render(root) {
         h('div', { class: 'row', style: { flexWrap: 'nowrap' } }, keyInput,
           h('button', { class: 'btn sm', type: 'button', onclick: (e) => { keyInput.type = keyInput.type === 'password' ? 'text' : 'password'; e.target.textContent = keyInput.type === 'password' ? 'Hiện' : 'Ẩn'; } }, 'Hiện')),
         h('div', { class: 'hint' }, 'Key chỉ lưu trong trình duyệt của bạn và được gửi thẳng tới Google, không qua máy chủ nào khác. Khi xuất tiến độ, key không được xuất.')),
-      h('label', { class: 'field' }, h('span', null, 'Model'), modelInput, h('datalist', { id: 'modelList' }, MODELS.map((m) => h('option', { value: m }))), h('div', { class: 'hint' }, 'Mặc định gemini-2.5-flash. Hết hạn mức (lỗi 429) thì thử gemini-2.5-flash-lite.')),
+      h('label', { class: 'field' }, h('span', null, 'Model'), modelInput, h('datalist', { id: 'modelList' }, MODELS.map((m) => h('option', { value: m }))), h('div', { class: 'hint' }, 'Mặc định gemini-flash-latest. Hết hạn mức (lỗi 429) thì thử gemini-flash-lite-latest.')),
       h('div', { class: 'row' },
         h('button', { class: 'btn primary', onclick: saveKey }, 'Lưu'),
         h('button', { class: 'btn', onclick: async (e) => {
