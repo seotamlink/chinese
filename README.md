@@ -83,3 +83,7 @@ test/                 dữ liệu kiểm thử + script Playwright (e2e_routes.p
 ## Quyền riêng tư
 
 Không có máy chủ riêng. Tiến độ, cài đặt và API key chỉ lưu trong trình duyệt (localStorage). Khi dùng AI, nội dung câu trả lời được gửi trực tiếp tới Google Gemini bằng key của chính bạn. Nhận dạng giọng nói của Chrome/Edge xử lý qua dịch vụ của trình duyệt.
+
+## Nguồn âm thanh
+
+`data/audio/tones.json`: giọng người thật lấy từ [Audio-CMN](https://github.com/hugolpz/audio-cmn) (Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez), giấy phép [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Đã gộp thành một file, không sửa nội dung âm thanh.
