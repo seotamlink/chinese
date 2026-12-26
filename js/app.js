@@ -17,6 +17,7 @@ const NAV = [
   ] },
   { group: 'Thi & theo dõi', items: [
     { href: '#/exam', zh: '考', label: 'Thi thử', match: /^exam/ },
+    { href: '#/ai-check', zh: '查', label: 'Kiểm tra AI', match: /^ai-check/ },
     { href: '#/progress', zh: '进', label: 'Tiến độ', match: /^progress/ },
     { href: '#/settings', zh: '设', label: 'Cài đặt', match: /^settings/ },
   ] },
@@ -37,6 +38,7 @@ const ROUTES = [
   [/^speaking\/chat$/, 'chat'],
   [/^speaking\/shadowing$/, 'shadowing'],
   [/^speaking\/hskk$/, 'hskk'],
+  [/^ai-check$/, 'ai-check'],
   [/^progress$/, 'progress'],
   [/^settings$/, 'settings'],
 ];

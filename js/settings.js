@@ -4,7 +4,7 @@ import { load, save } from './storage.js';
 
 const DEFAULTS = {
   geminiKey: '',
-  geminiModel: 'gemini-2.5-flash',
+  geminiModel: 'gemini-flash-latest',
   voiceFemale: '',
   voiceMale: '',
   voiceNarrator: '',

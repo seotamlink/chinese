@@ -21,15 +21,21 @@ export class DataError extends Error {
   }
 }
 
+// Bản một file: dữ liệu nhúng sẵn trong trang, khỏi cần máy chủ web.
+function embedded(rel) {
+  const el = document.getElementById('data:' + rel);
+  return el ? Promise.resolve(el.textContent) : null;
+}
+
 export function fetchJSON(rel) {
   if (!rel) return Promise.reject(new DataError('(trống)', 'manifest chưa khai báo file này'));
   const url = DATA_BASE + rel;
   if (!cache.has(url)) {
-    const p = fetch(url, { cache: 'no-cache' })
+    const p = (embedded(rel) || fetch(url, { cache: 'no-cache' })
       .then((r) => {
         if (!r.ok) throw new DataError(rel, `HTTP ${r.status}`, r.status);
         return r.text();
-      })
+      }))
       .then((t) => {
         try { return JSON.parse(t.replace(/^﻿/, '')); } catch (e) { throw new DataError(rel, 'JSON không hợp lệ (' + e.message + ')'); }
       })

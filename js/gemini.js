@@ -15,19 +15,29 @@ function friendlyError(status, body) {
   if (status === 400 && /location is not supported|User location/i.test(msg)) return 'Gemini API chưa hỗ trợ khu vực của bạn từ trình duyệt này.';
   if (status === 400) return 'Yêu cầu tới Gemini bị từ chối (400). ' + (msg ? 'Chi tiết: ' + msg : '');
   if (status === 401 || status === 403) return 'Key không có quyền dùng Gemini API (403). Hãy tạo key mới tại aistudio.google.com và bật Generative Language API.';
-  if (status === 404) return `Không tìm thấy model "${getSettings().geminiModel}". Hãy chọn model khác trong Cài đặt (vd gemini-2.5-flash).`;
-  if (status === 429) return 'Bạn đã dùng hết hạn mức miễn phí tạm thời của Gemini (429). Đợi khoảng 1 phút rồi thử lại, hoặc chọn model nhẹ hơn (gemini-2.5-flash-lite).';
+  if (status === 404) return `Không tìm thấy model "${getSettings().geminiModel}". Hãy chọn model khác trong Cài đặt (vd gemini-flash-latest).`;
+  if (status === 429) return 'Bạn đã dùng hết hạn mức miễn phí tạm thời của Gemini (429). Đợi khoảng 1 phút rồi thử lại, hoặc chọn model nhẹ hơn (gemini-flash-lite-latest).';
   if (status >= 500) return 'Máy chủ Gemini đang bận hoặc lỗi (' + status + '). Thử lại sau ít phút.';
   return `Lỗi Gemini (${status} ${reason}). ${msg}`;
 }
 
+// Model chính bận, hết lượt hoặc không còn → tự thử lại một lần bằng model nhẹ.
+const LITE = 'gemini-flash-lite-latest';
+export async function generate(opts = {}) {
+  try { return await generateOnce(opts); } catch (e) {
+    const cur = (opts.model || getSettings().geminiModel || '').replace(/^models\//, '');
+    if (opts.model || cur === LITE || e.code === 'DAILY_LIMIT' || !(e.status === 429 || e.status === 404 || e.status >= 500)) throw e;
+    return generateOnce({ ...opts, model: LITE });
+  }
+}
+
 // contents: [{role:'user'|'model', parts:[{text}]}]
-export async function generate({ system, contents, prompt, json = true, temperature = 0.7, maxTokens = 8192, signal, key, model } = {}) {
+async function generateOnce({ system, contents, prompt, json = true, temperature = 0.7, maxTokens = 8192, signal, key, model } = {}) {
   const s = getSettings();
   const apiKey = (key ?? s.geminiKey ?? '').trim();
   const useShared = !apiKey && !!SHARED_AI_URL;
   if (!apiKey && !useShared) throw new GeminiError('Chưa có API key Gemini. Vào Cài đặt để dán key miễn phí.', 0, 'NO_KEY');
-  const m = (model || s.geminiModel || 'gemini-2.5-flash').trim().replace(/^models\//, '');
+  const m = (model || s.geminiModel || 'gemini-flash-latest').trim().replace(/^models\//, '');
   const body = {
     contents: contents || [{ role: 'user', parts: [{ text: prompt }] }],
     generationConfig: { temperature, maxOutputTokens: maxTokens },
