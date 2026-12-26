@@ -13,6 +13,8 @@ const DEFAULTS = {
   theme: 'auto',
   level: '',
   pauseSeconds: 2,
+  wordsPerDay: 8,
+  restDay: 0,
 };
 
 let cache = null;

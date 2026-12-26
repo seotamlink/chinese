@@ -51,27 +51,33 @@ export function allKeys() {
 
 // ---------- Tiến độ ----------
 const PKEY = 'progress';
-const emptyProgress = () => ({ version: 1, vocab: {}, exams: [], chars: {}, shadowing: [], hskk: [], writing: [], aichecks: [], chat: { sessions: 0, messages: 0 }, streak: { last: null, days: 0 } });
+const emptyProgress = () => ({ version: 1, vocab: {}, exams: [], chars: {}, shadowing: [], hskk: [], writing: [], aichecks: [], daily: {}, tones: { days: {}, stats: {} }, reflex: [], chat: { sessions: 0, messages: 0 }, streak: { last: null, days: 0 } });
 
 export function getProgress() {
   const p = load(PKEY, null);
   const base = emptyProgress();
   if (!p || typeof p !== 'object') return base;
-  return { ...base, ...p, chat: { ...base.chat, ...(p.chat || {}) }, streak: { ...base.streak, ...(p.streak || {}) } };
+  return { ...base, ...p, chat: { ...base.chat, ...(p.chat || {}) }, tones: { ...base.tones, ...(p.tones || {}) }, streak: { ...base.streak, ...(p.streak || {}) } };
 }
 
-export function updateProgress(fn) {
+export function updateProgress(fn, { streak = true } = {}) {
   const p = getProgress();
   fn(p);
-  touchStreak(p);
+  if (streak) touchStreak(p);
   save(PKEY, p);
   return p;
 }
 
+// Ngày theo giờ máy, không theo giờ quốc tế
+export function dayKey(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 function touchStreak(p) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = dayKey();
   if (p.streak.last === today) return;
-  const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+  const yd = new Date(); yd.setDate(yd.getDate() - 1);
+  const y = dayKey(yd);
   p.streak.days = p.streak.last === y ? p.streak.days + 1 : 1;
   p.streak.last = today;
 }

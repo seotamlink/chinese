@@ -70,6 +70,22 @@ export async function getVocab(key) {
   return Array.isArray(d.words) ? d.words : [];
 }
 
+// Từ ngoài đề cương HSK mới, giữ lại để tra cứu và ôn tiếp
+export async function getExtra(key) {
+  const lv = await getLevel(key);
+  if (!lv) return [];
+  const d = await fetchJSON(lv.vocab);
+  return Array.isArray(d.extra) ? d.extra : [];
+}
+
+// Câu luyện đã tách từ: {w: mã từ, zh, py, vi, max: cấp cao nhất của các từ, t: [[chữ, pinyin, nghĩa, từ loại]]}
+export async function getSentences(key) {
+  const lv = await getLevel(key);
+  if (!lv?.sentences) return [];
+  const d = await fetchJSON(lv.sentences);
+  return Array.isArray(d.sentences) ? d.sentences : [];
+}
+
 export async function getAllExams() {
   const levels = await getLevels();
   return levels.flatMap((l) => (l.exams || []).map((e) => ({ ...e, level: l.level, levelName: l.name_vi })));

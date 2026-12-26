@@ -7,7 +7,12 @@ import { stopSpeaking } from './tts.js';
 const NAV = [
   { group: null, items: [
     { href: '#/', zh: '家', label: 'Trang chủ', match: /^$/ },
+    { href: '#/today', zh: '今', label: 'Hôm nay', match: /^today/ },
     { href: '#/vocab', zh: '词', label: 'Từ vựng', match: /^vocab/ },
+  ] },
+  { group: 'Nền tảng', items: [
+    { href: '#/tones', zh: '调', label: 'Thanh điệu', match: /^tones/ },
+    { href: '#/reflex', zh: '句', label: 'Phản xạ câu', match: /^reflex/ },
   ] },
   { group: 'Bốn kỹ năng', items: [
     { href: '#/listening', zh: '听', label: 'Nghe', match: /^listening/ },
@@ -26,6 +31,9 @@ const NAV = [
 // [pattern, module, tên tham số]
 const ROUTES = [
   [/^$/, 'home'],
+  [/^today(?:\/([^/]+))?$/, 'today', ['step']],
+  [/^tones(?:\/([^/]+))?$/, 'tones', ['day']],
+  [/^reflex$/, 'reflex'],
   [/^vocab(?:\/([^/]+))?$/, 'vocab', ['level']],
   [/^exam$/, 'exams'],
   [/^exam\/([^/]+)$/, 'exam', ['id']],
