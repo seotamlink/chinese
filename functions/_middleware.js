@@ -1,6 +1,7 @@
-// Khóa toàn bộ web bằng một mật khẩu (Cloudflare Pages Functions).
-// Mật khẩu nằm trong biến bí mật SITE_PASSWORD trên Cloudflare, không nằm trong mã nguồn.
-// Chưa đặt SITE_PASSWORD, hoặc đặt ngắn hơn 12 ký tự → chặn tất cả.
+// Khóa toàn bộ web (Cloudflare Pages Functions). Vào được bằng một trong hai cách:
+//   ALLOWED_IPS   — các IP được vào thẳng, cách nhau bằng dấu phẩy
+//   SITE_PASSWORD — mật khẩu từ 12 ký tự
+// Cả hai là biến bí mật trên Cloudflare, không nằm trong mã nguồn. Chưa đặt biến nào → chặn tất cả.
 const COOKIE = '__Host-vao';
 const DAYS = 30;
 const MIN = 12;
@@ -36,7 +37,18 @@ function page(status, msg, form = true) {
 <main><h1>Trang riêng tư</h1><p>${msg}</p>${form ? '<form method="post" action="/__vao"><label>Mật khẩu<input type="password" name="password" autocomplete="current-password" required autofocus></label><button>Vào học</button></form>' : ''}</main></html>`, { status, headers: HEADERS });
 }
 
+async function serve(next) {
+  const res = await next();
+  const out = new Response(res.body, res);
+  out.headers.set('Cache-Control', 'private, no-cache');
+  return out;
+}
+
 export async function onRequest({ request, env, next }) {
+  // CF-Connecting-IP do Cloudflare ghi, người truy cập không tự giả được
+  const ip = request.headers.get('CF-Connecting-IP');
+  const allowed = String(env.ALLOWED_IPS || '').split(',').map((x) => x.trim()).filter(Boolean);
+  if (ip && allowed.includes(ip)) return serve(next);
   const secret = env.SITE_PASSWORD;
   if (typeof secret !== 'string' || secret.length < MIN) return page(503, 'Web đang khóa.', false);
   const url = new URL(request.url);
@@ -51,8 +63,5 @@ export async function onRequest({ request, env, next }) {
     return new Response(null, { status: 303, headers: { Location: '/', 'Cache-Control': 'no-store', 'Set-Cookie': `${COOKIE}=${exp}.${await sign(secret, 'phien:' + exp)}; Path=/; Max-Age=${DAYS * 86400}; HttpOnly; Secure; SameSite=Lax` } });
   }
   if (!(await validSession(request, secret))) return page(401, 'Nhập mật khẩu để vào học.');
-  const res = await next();
-  const out = new Response(res.body, res);
-  out.headers.set('Cache-Control', 'private, no-cache');
-  return out;
+  return serve(next);
 }
