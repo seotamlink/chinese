@@ -18,7 +18,7 @@ const NAV = [
     { href: '#/listening', zh: '听', label: 'Nghe', match: /^listening/ },
     { href: '#/speaking', zh: '说', label: 'Nói', match: /^speaking/ },
     { href: '#/reading', zh: '读', label: 'Đọc', match: /^reading/ },
-    { href: '#/writing', zh: '写', label: 'Viết', match: /^writing/ },
+    { href: '#/writing', zh: '写', label: 'Viết và gõ', match: /^(writing|typing)/ },
   ] },
   { group: 'Thi & theo dõi', items: [
     { href: '#/exam', zh: '考', label: 'Thi thử', match: /^exam/ },
@@ -39,6 +39,7 @@ const ROUTES = [
   [/^exam\/([^/]+)$/, 'exam', ['id']],
   [/^listening(?:\/([^/]+))?$/, 'skill', ['level'], { skill: 'listening' }],
   [/^reading(?:\/([^/]+))?$/, 'skill', ['level'], { skill: 'reading' }],
+  [/^typing$/, 'typing'],
   [/^writing$/, 'writing-hub'],
   [/^writing\/chars(?:\/([^/]+))?$/, 'writing-chars', ['level']],
   [/^writing\/practice(?:\/([^/]+))?$/, 'writing-practice', ['level']],

@@ -85,7 +85,7 @@ export function tasksFor(d, { due }) {
   add('Mới', 'new', `${d.words.length} từ mới`, 'Xem nghĩa, nghe, rồi tự nhớ lại', m.new, '#/today/new', d.words.length > 0);
   add('Củng cố', 'shadow', 'Nghe và nhại theo', 'Câu của các từ trong bài', m.shadow, '#/today/shadow', learn);
   add('Củng cố', 'reflex', 'Phản xạ câu', 'Nhìn tiếng Việt, dựng câu tiếng Trung', m.reflex, '#/reflex?src=plan', learn);
-  add('Củng cố', 'write', 'Viết tay', '4 chữ, đúng thứ tự nét', m.write, '#/today/write', learn);
+  add('Củng cố', 'write', 'Tập gõ', 'Gõ pinyin, chọn đúng chữ', m.write, '#/typing?src=plan', learn);
   add('Củng cố', 'test', d.rest ? 'Kiểm tra cả tuần' : 'Kiểm tra cuối buổi', `Đạt từ ${PASS} điểm`, m.test, '#/ai-check?src=plan', learn);
   return T;
 }
