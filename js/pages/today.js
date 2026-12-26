@@ -1,6 +1,6 @@
 // Hôm nay học gì: danh sách việc theo lịch 1h30 và các bước học trong bài.
 import { h, clear, pageHead, notice, toast, icon, emptyState } from '../ui.js';
-import { getVocab, getExtra, getSentences, getCharacters, levelKey } from '../data.js';
+import { getVocab, getExtra, getSentences, levelKey } from '../data.js';
 import { getProgress, dayKey } from '../storage.js';
 import { setSettings } from '../settings.js';
 import { review, vocabState, nextIntervalLabel } from '../srs.js';
@@ -8,7 +8,6 @@ import { speak, stopSpeaking, hasZhVoice } from '../tts.js';
 import { startRecognition, recognitionSupported } from '../speech.js';
 import { markChars, matchRatio } from '../compare.js';
 import { ensureDay, tasksFor, completeTask, undoTask, planIds, pickSentences, forecast, PASS } from '../plan.js';
-import { makePractice } from './writing-chars.js';
 import { levelName, dataProblem } from './common.js';
 
 const DAY_VI = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
@@ -25,7 +24,7 @@ export async function render(root, params, ctx) {
   try { [words, all] = await Promise.all([getVocab(ctx.level), poolUpTo(ctx)]); } catch (e) { root.append(dataProblem(e, 'Từ vựng')); return; }
   if (!ctx.isCurrent()) return;
   const day = ensureDay(ctx.level, words);
-  const step = { new: learn, review: reviewDue, shadow, write }[params.step];
+  const step = { new: learn, review: reviewDue, shadow }[params.step];
   if (step) return step(root, { day, words, all, ctx });
   if (params.step) { ctx.navigate('#/today'); return; }
   return overview(root, { day, words, all, ctx });
@@ -191,32 +190,4 @@ async function shadow(root, { day, ctx }) {
       return row;
     })), h('div', { style: { marginTop: '16px' } }, btn));
   return () => { alive = false; rec?.abort(); stopSpeaking(); };
-}
-
-// ---------- Viết tay ----------
-async function write(root, { day, words, all, ctx }) {
-  root.append(back('Viết tay'));
-  const by = new Map(all.map((w) => [w.id, w]));
-  const chars = await Promise.all(ctx.levels.slice(0, 4).map((l) => getCharacters(levelKey(l)).catch(() => []))).then((x) => new Map(x.flat().map((c) => [c.hanzi, c])));
-  if (!ctx.isCurrent()) return;
-  const done = getProgress().chars;
-  const cand = [...new Set(planIds(day).map((id) => by.get(id)).filter(Boolean).flatMap((w) => [...w.hanzi]))];
-  // Chữ chưa tập trước, ít nét trước
-  const strokes = (z) => chars.get(z)?.strokes || 12;
-  const list = [...cand].sort((a, b) => (done[a]?.count || 0) - (done[b]?.count || 0) || strokes(a) - strokes(b)).slice(0, 4);
-  if (!list.length) { root.append(doneCard('Hôm nay chưa có chữ để viết.')); return; }
-  const start = Object.fromEntries(list.map((z) => [z, done[z]?.count || 0]));
-  const panel = h('div', { class: 'card char-panel' });
-  const strip = h('div', { class: 'choices', style: { marginBottom: '14px' } });
-  const meta = (z) => { const w = words.find((x) => x.hanzi === z); return chars.get(z) || { hanzi: z, pinyin: w?.pinyin || '', meaning_vi: w?.meaning_vi || '' }; };
-  const draw = () => {
-    const d = getProgress().chars; const ok = (z) => (d[z]?.count || 0) > start[z];
-    clear(strip).append(...list.map((z) => h('button', { class: `choice${practice.current?.hanzi === z ? ' sel' : ''}`, onclick: () => { practice.select(meta(z)); draw(); } }, h('span', { class: 'zh', style: { fontSize: '1.6rem' } }, z), ok(z) ? '✓' : null)));
-    if (list.every(ok) && !day.tasks.write) { completeTask('write'); day.tasks.write = {}; toast('Viết đủ 4 chữ rồi. Chép thêm mỗi chữ 3 lần ra vở nhé.', 'ok'); }
-  };
-  const practice = makePractice(panel, () => draw());
-  root.append(h('p', { class: 'muted' }, 'Xem thứ tự nét, bấm Tự viết và viết trên màn hình. Xong thì chép mỗi chữ 3 lần ra vở.'), strip, panel,
-    h('div', { style: { marginTop: '16px' } }, h('button', { class: 'btn primary', onclick: () => { completeTask('write'); ctx.navigate('#/today'); } }, 'Xong phần này')));
-  practice.select(meta(list[0])); draw();
-  return () => practice.destroy();
 }
