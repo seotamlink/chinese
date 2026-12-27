@@ -127,7 +127,7 @@ export async function render(root) {
   root.append(h('div', { class: 'spacer' }), h('div', { class: 'card' },
     h('h2', null, '💾 Sao lưu dữ liệu'),
     syncBox(),
-    h('p', { class: 'muted' }, 'Muốn giữ thêm một bản riêng thì bấm "Tải tệp sao lưu" để lưu về máy ; khi cần thì bấm "Khôi phục từ tệp" và chọn tệp đó.'),
+    h('p', { class: 'muted' }, 'Muốn giữ thêm một bản riêng thì bấm "Tải tệp sao lưu" để lưu về máy; khi cần thì bấm "Khôi phục từ tệp" và chọn tệp đó.'),
     h('div', { class: 'row' },
       h('button', { class: 'btn primary', onclick: downloadBackup }, '⬇ Tải tệp sao lưu'),
       h('button', { class: 'btn', onclick: () => file.click() }, '⬆ Khôi phục từ tệp'), file,
