@@ -36,18 +36,19 @@ export function talkView(root, lv, ctx) {
     const learned = words.filter((w) => st[w.id]?.reviews).sort((a, b) => (st[b.id].last || 0) - (st[a.id].last || 0)).slice(0, 30);
     const pool = pp.length >= 4 ? pp : learned.length >= 4 ? learned : words.slice(0, 10);
     const what = pp.length >= 4 ? 'các từ của bài hôm nay' : learned.length >= 4 ? 'các từ bạn học gần đây' : `10 từ đầu của HSK ${lv}`;
-    let free = recognitionSupported();
+    let free = recognitionSupported(), readVi = false;
     root.append(h('div', { class: 'card' }, h('h2', { style: { marginTop: 0 } }, 'Nói chuyện với thầy AI'),
       h('p', null, `Thầy hỏi ${COUNT} câu về ${what}. Bạn nói hoặc gõ, thầy sửa ngay rồi hỏi tiếp. Chưa hiểu thì cứ hỏi lại bằng tiếng Việt.`),
       recognitionSupported() ? h('label', null, h('input', { type: 'checkbox', checked: free, onchange: (e) => { free = e.target.checked; } }), ' Tự bật micro sau khi thầy hỏi xong') : notice('warn', '🎙', SR_UNSUPPORTED_MSG),
+      h('div', null, h('label', null, h('input', { type: 'checkbox', onchange: (e) => { readVi = e.target.checked; } }), ' Đọc to cả tiếng Việt (giọng máy, không hay lắm)')),
       h('p', { class: 'small muted' }, 'Giọng nói được Chrome chép thành chữ, câu trả lời gửi tới Google Gemini để chấm. Thầy chấm từ và ngữ pháp, chưa chấm được thanh điệu.'),
-      h('button', { class: 'btn primary lg', onclick: () => { clear(root); stop = session(root, { lv, ctx, words: pick(pool), free, plan: pp.length >= 4, allowed: [...new Set([...'你 我 他 她 是 不 吗 什么 谁 叫 名字 的 有 在 哪儿 好 很 老师 学生 中国 人'.split(' '), ...pool.map((w) => w.hanzi), ...learned.map((w) => w.hanzi)])].join('、') }); } }, 'Bắt đầu')));
+      h('button', { class: 'btn primary lg', onclick: () => { clear(root); stop = session(root, { lv, ctx, words: pick(pool), free, readVi, plan: pp.length >= 4, allowed: [...new Set([...'你 我 他 她 是 不 吗 什么 谁 叫 名字 的 有 在 哪儿 好 很 老师 学生 中国 人'.split(' '), ...pool.map((w) => w.hanzi), ...learned.map((w) => w.hanzi)])].join('、') }); } }, 'Bắt đầu')));
   }).catch((e) => { if (alive) root.append(dataProblem(e, 'Từ vựng')); });
   return () => { alive = false; stop?.(); };
 }
 const pick = (pool) => { const out = []; while (out.length < COUNT) out.push(...shuffle(pool)); return out.slice(0, COUNT); };
 
-function session(root, { lv, ctx, words, free, plan, allowed }) {
+function session(root, { lv, ctx, words, free, readVi, plan, allowed }) {
   const abort = new AbortController();
   const contents = [], marks = [];
   let k = 0, busy = false, rec = null, ended = false, viMic = false, turn = 0;
@@ -99,7 +100,9 @@ function session(root, { lv, ctx, words, free, plan, allowed }) {
   const talk = async (parts) => {
     const me = ++turn;
     for (const [l, t] of parts) {
-      if (l === 'zh') await speak(t).catch(() => {}); else await speakVi(t);
+      if (l === 'zh') await speak(t).catch(() => {});
+      else if (readVi) await speakVi(t);
+      else if (free) await new Promise((ok) => setTimeout(ok, Math.min(3500, t.length * 40))); // chừa thời gian đọc rồi mới bật micro
       if (me !== turn || abort.signal.aborted) return false;
     }
     return true;

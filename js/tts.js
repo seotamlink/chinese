@@ -58,12 +58,12 @@ export async function voiceFor(speaker) {
   const males = good.filter((v) => guessGender(v) === 'm');
   const female = byName(s.voiceFemale) || favorite(good, FAV_F) || females.find((v) => /natural|online/i.test(v.name)) || females[0] || list[0] || null;
   const male = byName(s.voiceMale) || favorite(good, FAV_M) || males.find((v) => /natural|online/i.test(v.name)) || males[0] || good.find((v) => v !== female) || female;
-  const narrator = byName(s.voiceNarrator) || good.find((v) => v !== female && v !== male) || female;
+  const narrator = byName(s.voiceNarrator) || female; // giọng dẫn mặc định dùng luôn giọng nữ
   if (speaker === '男') {
     // cùng một giọng với nữ → hạ pitch rõ rệt để phân biệt
     return { voice: male, pitch: male === female ? 0.62 : 1 };
   }
-  if (speaker === '旁白') return { voice: narrator, pitch: narrator === female || narrator === male ? 0.95 : 1 };
+  if (speaker === '旁白') return { voice: narrator, pitch: 1 };
   return { voice: female, pitch: female === male ? 1.3 : 1.05 };
 }
 
