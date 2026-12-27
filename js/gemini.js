@@ -22,7 +22,7 @@ function friendlyError(status, body) {
 }
 
 // Model chính bận, hết lượt hoặc không còn → tự thử lại một lần bằng model nhẹ.
-const LITE = 'gemini-flash-lite-latest';
+export const LITE = 'gemini-flash-lite-latest';
 export async function generate(opts = {}) {
   try { return await generateOnce(opts); } catch (e) {
     const cur = (opts.model || getSettings().geminiModel || '').replace(/^models\//, '');
@@ -31,8 +31,17 @@ export async function generate(opts = {}) {
   }
 }
 
+// Cần trả lời nhanh (nói chuyện): model nhẹ trước, lỗi thì mới dùng model trong Cài đặt
+export async function generateFast(opts = {}) {
+  try { return await generateOnce({ timeout: 15000, ...opts, model: LITE }); } catch (e) {
+    const cur = (getSettings().geminiModel || '').replace(/^models\//, '');
+    if (e.name === 'AbortError' || !cur || cur === LITE || !(e.code === 'BAD_JSON' || e.status === 429 || e.status === 404 || e.status >= 500)) throw e;
+    return generateOnce({ timeout: 25000, ...opts, model: cur });
+  }
+}
+
 // contents: [{role:'user'|'model', parts:[{text}]}]
-async function generateOnce({ system, contents, prompt, json = true, temperature = 0.7, maxTokens = 8192, signal, key, model } = {}) {
+async function generateOnce({ system, contents, prompt, json = true, temperature = 0.7, maxTokens = 8192, signal, key, model, timeout = 45000 } = {}) {
   const s = getSettings();
   const apiKey = (key ?? s.geminiKey ?? '').trim();
   const useShared = !apiKey && !!SHARED_AI_URL;
@@ -44,27 +53,36 @@ async function generateOnce({ system, contents, prompt, json = true, temperature
   };
   if (json) body.generationConfig.responseMimeType = 'application/json';
   if (system) body.systemInstruction = { parts: [{ text: system }] };
-  let res;
+  // Quá giờ thì bỏ, báo như máy chủ bận để chuyển sang model khác
+  const ac = new AbortController();
+  let late = false;
+  const stop = () => ac.abort();
+  if (signal?.aborted) stop(); else signal?.addEventListener('abort', stop, { once: true });
+  const timer = setTimeout(() => { late = true; stop(); }, timeout);
+  const tidy = () => { clearTimeout(timer); signal?.removeEventListener('abort', stop); };
+  const tooLate = () => new GeminiError('AI trả lời quá lâu. Thử lại sau ít phút.', 504, 'TIMEOUT');
+  let res, data = null;
   try {
     res = useShared
       ? await fetch(SHARED_AI_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ model: m, body }),
-          signal,
+          signal: ac.signal,
         })
       : await fetch(API + encodeURIComponent(m) + ':generateContent', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
           body: JSON.stringify(body),
-          signal,
+          signal: ac.signal,
         });
   } catch (e) {
+    tidy();
+    if (late) throw tooLate();
     if (e.name === 'AbortError') throw e;
     throw new GeminiError('Không kết nối được tới Gemini. Kiểm tra mạng Internet.', 0, 'NETWORK');
   }
-  let data = null;
-  try { data = await res.json(); } catch { /* */ }
+  try { data = await res.json(); } catch (e) { if (late) throw tooLate(); if (signal?.aborted) throw e; } finally { tidy(); }
   if (!res.ok) {
     if (useShared && data?.error?.status === 'DAILY_LIMIT') throw new GeminiError(data.error.message, 429, 'DAILY_LIMIT');
     if (useShared && res.status === 429) throw new GeminiError('AI chung đang quá tải vì nhiều người dùng cùng lúc. Đợi 1 phút rồi thử lại, hoặc dán key Gemini riêng trong Cài đặt.', 429);

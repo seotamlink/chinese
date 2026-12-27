@@ -3,7 +3,7 @@
 import { h, clear, notice, toast, icon, shuffle } from '../ui.js';
 import { getVocab } from '../data.js';
 import { hasKey } from '../settings.js';
-import { generate } from '../gemini.js';
+import { generateFast } from '../gemini.js';
 import { updateProgress, pushLimited } from '../storage.js';
 import { completeTask, planPool, today, PASS } from '../plan.js';
 import { vocabState, review } from '../srs.js';
@@ -99,7 +99,7 @@ function session(root, { lv, ctx, words, free, plan }) {
     log.append(wait); scroll();
     contents.push({ role: 'user', parts: [{ text: `${text == null ? '' : `Học viên nói: ${JSON.stringify(text)}\n`}Hướng dẫn cho thầy: ${instruct}` }] });
     try {
-      const r = await generate({ system: system(lv), contents, temperature: 0.5, signal: abort.signal });
+      const r = await generateFast({ system: system(lv), contents, temperature: 0.5, signal: abort.signal });
       if (abort.signal.aborted) return null;
       const answered = text != null && r.is_answer !== false;
       if (answered && (r.score == null || r.score === '' || !Number.isFinite(Number(r.score)))) throw new Error('AI chưa chấm được câu này. Gửi lại giúp tôi nhé.');
