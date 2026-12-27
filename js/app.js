@@ -8,13 +8,14 @@ const NAV = [
   { group: null, items: [
     { href: '#/', zh: '家', label: 'Trang chủ', match: /^$/ },
     { href: '#/today', zh: '今', label: 'Hôm nay', match: /^today/ },
+    { href: '#/lessons', zh: '课', label: 'Bài học', match: /^lessons/ },
     { href: '#/vocab', zh: '词', label: 'Từ vựng', match: /^vocab/ },
   ] },
   { group: 'Nền tảng', items: [
     { href: '#/reflex', zh: '句', label: 'Phản xạ câu', match: /^reflex/ },
   ] },
   { group: 'Bốn kỹ năng', items: [
-    { href: '#/listening', zh: '听', label: 'Nghe', match: /^listening/ },
+    { href: '#/listening', zh: '听', label: 'Nghe', match: /^(listening|dictation)/ },
     { href: '#/speaking', zh: '说', label: 'Nói', match: /^speaking/ },
     { href: '#/reading', zh: '读', label: 'Đọc', match: /^reading/ },
     { href: '#/writing', zh: '写', label: 'Viết và gõ', match: /^(writing|typing)/ },
@@ -33,6 +34,8 @@ const ROUTES = [
   [/^today(?:\/([^/]+))?$/, 'today', ['step']],
   [/^tones(?:\/([^/]+))?$/, 'tones', ['day']],
   [/^reflex$/, 'reflex'],
+  [/^lessons(?:\/(\d+)(?:\/([1-3]))?)?$/, 'lessons', ['id', 'part']],
+  [/^dictation$/, 'typing', [], { mode: 'dictation' }],
   [/^vocab(?:\/([^/]+))?$/, 'vocab', ['level']],
   [/^exam$/, 'exams'],
   [/^exam\/([^/]+)$/, 'exam', ['id']],

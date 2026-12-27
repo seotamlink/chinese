@@ -51,7 +51,7 @@ export function allKeys() {
 
 // ---------- Tiến độ ----------
 const PKEY = 'progress';
-const emptyProgress = () => ({ version: 1, vocab: {}, exams: [], chars: {}, shadowing: [], hskk: [], writing: [], aichecks: [], daily: {}, tones: { days: {}, stats: {} }, reflex: [], chat: { sessions: 0, messages: 0 }, streak: { last: null, days: 0 } });
+const emptyProgress = () => ({ version: 1, vocab: {}, exams: [], chars: {}, shadowing: [], hskk: [], writing: [], aichecks: [], daily: {}, tones: { days: {}, stats: {} }, reflex: [], lessons: {}, chat: { sessions: 0, messages: 0 }, streak: { last: null, days: 0 } });
 
 export function getProgress() {
   const p = load(PKEY, null);

@@ -24,6 +24,7 @@ export async function render(root, params, ctx) {
   const lv = params.level || ctx.level;
   const meta = META[skill];
   root.append(pageHead(meta.kicker, meta.zh, `${meta.title} ${levelName(ctx, lv)}`, meta.desc));
+  if (skill === 'listening') root.append(h('a', { class: 'card topic-card', href: '#/dictation', style: { display: 'block', textDecoration: 'none', marginBottom: '18px' } }, h('span', { class: 'tzh' }, '听写'), h('h3', { style: { margin: '4px 0' } }, 'Nghe chép chính tả'), h('p', { class: 'small muted', style: { margin: 0 } }, 'Nghe từng câu rồi gõ lại. Có nghe chậm và bộ gõ sẵn trong trang.')));
   root.append(levelChips(ctx, skill, lv));
   const level = await getLevel(lv);
   const metas = level?.exams || [];

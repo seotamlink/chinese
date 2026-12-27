@@ -16,6 +16,25 @@ export function nextToneDay(p = getProgress()) {
   return null;
 }
 
+// Bài học soạn sẵn: số bài của mỗi cấp, mỗi bài 3 phần, mỗi buổi học một phần
+export const LESSONS = { 1: 15 };
+export const LESSON_PARTS = ['Ngữ pháp', 'Hội thoại', 'Bài tập'];
+export const lessonKey = (level, id) => `${level}-${id}`;
+export function nextLesson(level, p = getProgress()) {
+  for (let id = 1; id <= (LESSONS[level] || 0); id++) for (let part = 1; part <= 3; part++) if (!p.lessons[lessonKey(level, id)]?.[part]) return { id, part };
+  return null;
+}
+// Lưu kết quả một phần bài học. Đúng phần của buổi hôm nay thì đánh dấu luôn trong Hôm nay.
+export function finishLesson(level, id, part, data = {}) {
+  updateProgress((p) => {
+    const L = (p.lessons[lessonKey(level, id)] ||= {});
+    const old = L[part]?.score;
+    L[part] = { at: Date.now(), ...data, ...(old != null && data.score != null ? { score: Math.max(old, data.score) } : {}) };
+  });
+  const d = today();
+  if (d?.lesson && d.level === String(level) && d.lesson.id === Number(id) && d.lesson.part === Number(part)) completeTask('lesson', data);
+}
+
 // Tạo bài cho hôm nay nếu chưa có. words: từ trong đề cương của cấp đang học.
 export function ensureDay(level, words) {
   const key = dayKey();
@@ -24,7 +43,11 @@ export function ensureDay(level, words) {
   // Đổi cấp khi chưa làm gì thì soạn lại, đã làm rồi thì giữ nguyên bài của hôm nay
   // Bài soạn lúc còn khóa thanh điệu chỉ có nửa số từ: chưa học gì thì soạn lại
   const stale = cur?.tone && !TONE_COURSE;
-  if (cur && ((cur.level === String(level) && !stale) || Object.keys(cur.tasks).length)) return stale ? { ...cur, tone: null } : cur;
+  if (cur && ((cur.level === String(level) && !stale) || Object.keys(cur.tasks).length)) {
+    // Buổi tạo trước khi có mục Bài học thì gắn thêm bài học
+    if (cur.lesson === undefined && !cur.rest) { cur.lesson = nextLesson(cur.level, p0); updateProgress((p) => { p.daily[key].lesson = cur.lesson; }, { streak: false }); }
+    return stale ? { ...cur, tone: null } : cur;
+  }
   const s = getSettings();
   const prevKey = Object.keys(p0.daily).filter((k) => k < key).sort().pop();
   const prev = prevKey ? p0.daily[prevKey] : null;
@@ -43,7 +66,7 @@ export function ensureDay(level, words) {
   } else if (prev?.carry.length && !(prev.tasks.test?.score >= PASS)) carry = prev.carry;
   carry = [...new Set(carry)].filter((id) => !pick.includes(id)).slice(0, 16);
   const week = rest ? Object.keys(p0.daily).filter((k) => k < key).sort().slice(-7).flatMap((k) => (p0.daily[k].tasks.new ? p0.daily[k].words : [])) : [];
-  const day = { n, level: String(level), words: pick, carry, week: [...new Set(week)], tone, rest, tasks: {} };
+  const day = { n, level: String(level), words: pick, carry, week: [...new Set(week)], tone, rest, lesson: rest ? null : nextLesson(String(level), p0), tasks: {} };
   // Ghi thẳng, chưa tính là đã học nên không tăng chuỗi ngày
   updateProgress((p) => {
     p.daily[key] = day;
@@ -84,13 +107,16 @@ export function tasksFor(d, { due }) {
   const T = [];
   const add = (block, key, title, desc, min, href, need = true) => { if (need) T.push({ block, key, title, desc, min, href }); };
   const learn = d.words.length + d.carry.length + d.week.length > 0;
-  const m = d.rest ? { review: 25, shadow: 15, reflex: 20, write: 10, test: 20 } : d.tone ? { review: 10, tone: 20, new: 15, shadow: 15, reflex: 10, write: 10, test: 10 } : { review: 15, new: 25, shadow: 15, reflex: 15, write: 10, test: 10 };
+  const m = d.rest ? { review: 25, shadow: 15, reflex: 20, write: 10, test: 20 } : d.tone ? { review: 10, tone: 20, new: 15, shadow: 15, reflex: 10, write: 10, test: 10 } : d.lesson ? { review: 10, new: 20, lesson: 20, shadow: 10, reflex: 10, write: 10, test: 10 } : { review: 15, new: 25, shadow: 15, reflex: 15, write: 10, test: 10 };
   add('Ôn lại', 'review', 'Ôn từ đến hạn', `${due} từ cần ôn`, m.review, '#/today/review', due > 0 || !!d.tasks.review);
   add('Mới', 'tone', `Thanh điệu ngày ${d.tone}/${TONE_DAYS}`, 'Nghe và phân biệt thanh', m.tone || 20, `#/tones/${d.tone}`, !!d.tone && !d.rest);
   add('Mới', 'new', `${d.words.length} từ mới`, 'Xem nghĩa, nghe, rồi tự nhớ lại', m.new, '#/today/new', d.words.length > 0);
+  add('Mới', 'lesson', d.lesson ? `Bài ${d.lesson.id}: ${LESSON_PARTS[d.lesson.part - 1]}` : '', ['Đọc giải thích, nghe câu mẫu', 'Nghe, hiểu, rồi đóng vai', '15 câu, chấm ngay'][(d.lesson?.part || 1) - 1], m.lesson, `#/lessons/${d.lesson?.id}/${d.lesson?.part}`, !!d.lesson);
   add('Củng cố', 'shadow', 'Nghe và nhại theo', 'Câu của các từ trong bài', m.shadow, '#/today/shadow', learn);
   add('Củng cố', 'reflex', 'Phản xạ câu', 'Nhìn tiếng Việt, dựng câu tiếng Trung', m.reflex, '#/reflex?src=plan', learn);
-  add('Củng cố', 'write', 'Tập gõ', 'Gõ pinyin, chọn đúng chữ', m.write, '#/typing?src=plan', learn);
+  // Buổi lẻ tập gõ, buổi chẵn nghe chép: cùng luyện gõ nên thay phiên cho khỏi dài thêm
+  if (d.n % 2) add('Củng cố', 'write', 'Tập gõ', 'Gõ pinyin, chọn đúng chữ', m.write, '#/typing?src=plan', learn);
+  else add('Củng cố', 'write', 'Nghe chép chính tả', 'Nghe câu rồi gõ lại', m.write, '#/dictation?src=plan', learn);
   add('Củng cố', 'test', d.rest ? 'Kiểm tra cả tuần' : 'Kiểm tra cuối buổi', `Đạt từ ${PASS} điểm`, m.test, '#/ai-check?src=plan', learn);
   return T;
 }

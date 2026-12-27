@@ -36,7 +36,8 @@ export function lookup(dict, typed) {
 export async function render(root, params, ctx) {
   const lv = ctx.level;
   const plan = new URLSearchParams(location.hash.split('?')[1] || '').get('src') === 'plan' ? today() : null;
-  root.append(pageHead('Viết và gõ', '打字', `Tập gõ · ${levelName(ctx, lv)}`, 'Gõ pinyin không cần dấu, rồi chọn đúng chữ. Đây là cách nhắn tin và làm bài thi trên máy.'));
+  const dic = params.mode === 'dictation';
+  root.append(dic ? pageHead('Nghe', '听写', `Nghe chép chính tả · ${levelName(ctx, lv)}`, 'Nghe cả câu, rồi gõ lại đúng những gì nghe được. Nghe lại bao nhiêu lần cũng được.') : pageHead('Viết và gõ', '打字', `Tập gõ · ${levelName(ctx, lv)}`, 'Gõ pinyin không cần dấu, rồi chọn đúng chữ. Đây là cách nhắn tin và làm bài thi trên máy.'));
   const upto = ctx.levels.slice(0, Math.max(4, ctx.levels.findIndex((l) => levelKey(l) === String(lv)) + 1)).filter((l) => levelKey(l) !== '7-9');
   let words, dictWords, chars, sents, voice;
   try {
@@ -52,12 +53,13 @@ export async function render(root, params, ctx) {
   const pool = plan ? planPool(dictWords) : learned.length >= 4 ? learned : words.slice(0, 10);
   const ws = (plan ? pool : shuffle(pool)).slice(0, 10).map((w) => ({ type: 'word', zh: w.hanzi, py: w.pinyin, vi: w.meaning_vi, target: core(w.hanzi) }));
   const ss = pickSentences(sents, plan ? planIds(plan) : learned.map((w) => w.id), lv, 4, st).map((s) => ({ type: 'sentence', zh: s.zh, py: s.py, vi: s.vi, target: core(s.zh) }));
-  const items = [...ws, ...ss];
+  if (dic && !voice) { root.append(h('div', { class: 'card' }, emptyState('听', 'Máy chưa có giọng đọc tiếng Trung nên chưa nghe chép được.'), h('a', { class: 'btn', href: '#/settings' }, 'Xem cách cài giọng'))); return; }
+  const items = dic ? pickSentences(sents.filter((s) => core(s.zh).length <= 12), plan ? planIds(plan) : learned.map((w) => w.id), lv, 8, st).map((s) => ({ type: 'sentence', zh: s.zh, py: s.py, vi: s.vi, target: core(s.zh) })) : [...ws, ...ss];
   if (!items.length) { root.append(emptyState('打', 'Chưa có từ để tập gõ.')); return; }
-  return session(root, items, buildDict(dictWords, chars, sents), { lv, voice, plan: !!plan, ctx });
+  return session(root, items, buildDict(dictWords, chars, sents), { lv, voice, plan: !!plan, ctx, dic });
 }
 
-function session(root, items, dict, { lv, voice, plan, ctx }) {
+function session(root, items, dict, { lv, voice, plan, ctx, dic }) {
   const queue = items.map((it) => ({ it, first: true }));
   let i = 0, right = 0, text = '', buf = '', page = 0, shown = false, result = null, typedChars = 0, ms = 0, t0 = 0;
   const stage = h('div', { class: 'card', style: { maxWidth: '720px' } });
@@ -70,7 +72,7 @@ function session(root, items, dict, { lv, voice, plan, ctx }) {
   const load = () => {
     text = ''; buf = ''; page = 0; result = null; t0 = 0;
     shown = queue[i].it.type === 'word'; // từ đơn cho xem pinyin, câu thì tự nhớ
-    draw(); if (queue[i].it.type === 'word') say();
+    draw(); if (dic || queue[i].it.type === 'word') say();
   };
   const list = () => lookup(dict, buf);
   const drawIme = () => {
@@ -90,9 +92,11 @@ function session(root, items, dict, { lv, voice, plan, ctx }) {
     if (result) return;
     if (!text) { toast('Hãy gõ rồi chọn chữ trước đã.'); return; }
     const T = queue[i].it.target, G = core(text);
-    const ok = T.join('') === G.join('');
+    // Nghe thì không phân biệt được 他 她 它
+    const same = (a) => (dic ? a.join('').replace(/[她它]/g, '他') : a.join(''));
+    const ok = same(T) === same(G);
     if (t0) { ms += Date.now() - t0; typedChars += G.length; }
-    finishItem(ok, lcsAlign(T.join(''), G.join('')).matched);
+    finishItem(ok, lcsAlign(same(T), same(G)).matched);
   };
   const finishItem = (ok, marks) => {
     result = { ok, marks };
@@ -105,9 +109,10 @@ function session(root, items, dict, { lv, voice, plan, ctx }) {
     clear(stage).append(
       h('div', { class: 'progress', style: { marginBottom: '14px' } }, h('i', { style: { width: `${(100 * i) / queue.length}%` } })),
       h('div', { class: 'small muted' }, first ? `${it.type === 'word' ? 'Từ' : 'Câu'} · ${i + 1}/${items.length}` : 'Gõ lại phần đã sai'),
-      h('h2', { style: { margin: '6px 0' } }, it.vi),
-      h('div', { class: 'row' }, shown || result ? h('span', { style: { color: 'var(--red)', fontSize: '1.1rem' } }, it.py) : h('button', { class: 'btn sm ghost', onclick: () => { shown = true; draw(); } }, 'Quên rồi, xem pinyin'),
-        voice ? h('button', { class: 'btn sm', onclick: () => { say(); inp.focus(); } }, icon('speaker'), ' Nghe') : null));
+      h('h2', { style: { margin: '6px 0' } }, dic && !shown && !result ? 'Bạn nghe thấy gì?' : it.vi),
+      h('div', { class: 'row' }, shown || result ? h('span', { style: { color: 'var(--red)', fontSize: '1.1rem' } }, it.py) : h('button', { class: 'btn sm ghost', onclick: () => { shown = true; draw(); } }, dic ? 'Khó quá, xem gợi ý' : 'Quên rồi, xem pinyin'),
+        voice ? h('button', { class: 'btn sm', onclick: () => { say(); inp.focus(); } }, icon('speaker'), ' Nghe') : null,
+        voice && dic ? h('button', { class: 'btn sm', onclick: () => { say(0.55); inp.focus(); } }, 'Nghe chậm') : null));
     if (!result) {
       stage.append(line, inp, cands, h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: check }, 'Kiểm tra'), h('button', { class: 'btn', onclick: () => { back(); inp.focus(); } }, 'Xóa chữ cuối'), h('button', { class: 'btn ghost', onclick: () => finishItem(false, it.target.map(() => true)) }, 'Chưa biết, xem đáp án')),
         h('p', { class: 'small muted', style: { marginTop: '12px' } }, 'Phím 1-9 chọn chữ, phím cách chọn chữ đầu tiên. Gõ liền cả từ như nihao, zhongwen; câu thì gõ từng từ.'));
@@ -142,13 +147,13 @@ function session(root, items, dict, { lv, voice, plan, ctx }) {
   const finish = () => {
     const score = Math.round((100 * right) / items.length);
     const cpm = ms > 0 ? Math.round(typedChars / (ms / 60000)) : 0;
-    updateProgress((p) => { p.typing = Array.isArray(p.typing) ? p.typing : []; pushLimited(p.typing, { date: new Date().toISOString(), level: String(lv), score, cpm }, 100); });
-    const prev = getProgress().typing[1];
+    updateProgress((p) => { p.typing = Array.isArray(p.typing) ? p.typing : []; pushLimited(p.typing, { date: new Date().toISOString(), level: String(lv), score, cpm, mode: dic ? 'dictation' : 'typing' }, 100); });
+    const prev = getProgress().typing.slice(1).find((x) => (x.mode === 'dictation') === !!dic);
     if (plan) completeTask('write', { score });
     clear(stage).append(h('div', { class: 'result-hero' }, h('div', { class: 'score' }, score, h('small', null, '%')),
       h('p', null, `Đúng ngay lần đầu ${right}/${items.length}.`, cpm ? ` Tốc độ ${cpm} chữ mỗi phút${prev?.cpm ? `, lần trước ${prev.cpm}` : ''}.` : ''),
-      score < PASS ? h('p', { class: 'muted' }, 'Hay nhầm nhất là các chữ cùng âm, như 他 她 它 hay 在 再. Nhìn nghĩa trước rồi hãy chọn.') : null,
-      h('div', { class: 'row', style: { justifyContent: 'center' } }, plan ? h('a', { class: 'btn primary', href: '#/today' }, 'Về bài hôm nay') : null, h('button', { class: 'btn', onclick: () => ctx.navigate(location.hash) }, 'Gõ lượt khác'))));
+      score < PASS ? h('p', { class: 'muted' }, dic ? 'Câu nào sai thì bấm Nghe chậm, vừa nghe vừa nhìn chữ một lần, rồi làm lại.' : 'Hay nhầm nhất là các chữ cùng âm, như 他 她 它 hay 在 再. Nhìn nghĩa trước rồi hãy chọn.') : null,
+      h('div', { class: 'row', style: { justifyContent: 'center' } }, plan ? h('a', { class: 'btn primary', href: '#/today' }, 'Về bài hôm nay') : null, h('button', { class: 'btn', onclick: () => ctx.navigate(location.hash) }, dic ? 'Nghe lượt khác' : 'Gõ lượt khác'))));
   };
   load();
   return () => { document.removeEventListener('keydown', onKey); stopSpeaking(); };

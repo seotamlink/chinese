@@ -86,6 +86,14 @@ export async function getSentences(key) {
   return Array.isArray(d.sentences) ? d.sentences : [];
 }
 
+// Bài học soạn sẵn: từ mới, ngữ pháp, hội thoại, bài tập
+export async function getLessons(key) {
+  const lv = await getLevel(key);
+  if (!lv?.lessons) return [];
+  const d = await fetchJSON(lv.lessons);
+  return Array.isArray(d.lessons) ? d.lessons : [];
+}
+
 export async function getAllExams() {
   const levels = await getLevels();
   return levels.flatMap((l) => (l.exams || []).map((e) => ({ ...e, level: l.level, levelName: l.name_vi })));
