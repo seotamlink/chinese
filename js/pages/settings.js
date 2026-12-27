@@ -1,5 +1,6 @@
 import { SHARED_AI_URL } from '../config.js';
 import { h, clear, pageHead, toast, notice, confirmDialog } from '../ui.js';
+import { syncState, onSync, syncNow, listBackups, restoreBackup } from '../sync.js';
 import { getSettings, setSettings } from '../settings.js';
 import { testKey } from '../gemini.js';
 import { zhVoices, speak, ttsSupported, voiceFor, isPoor, stopSpeaking, mixPool, quality } from '../tts.js';
@@ -10,7 +11,7 @@ const MODELS = ['gemini-flash-latest', 'gemini-flash-lite-latest'];
 
 export async function render(root) {
   const s = getSettings();
-  root.append(pageHead('Cài đặt', '设置', 'Cài đặt', 'Mọi cài đặt và tiến độ chỉ lưu trên trình duyệt này.'));
+  root.append(pageHead('Cài đặt', '设置', 'Cài đặt', 'API key và giọng đọc lưu riêng trên từng máy.'));
   if (!storageAvailable()) root.append(h('div', { style: { marginBottom: '16px' } }, notice('warn', '⚠️', 'Trình duyệt đang chặn bộ nhớ cục bộ (chế độ riêng tư?). Cài đặt và tiến độ chỉ giữ đến khi đóng tab.')));
 
   // ---------- AI ----------
@@ -125,17 +126,37 @@ export async function render(root) {
   } });
   root.append(h('div', { class: 'spacer' }), h('div', { class: 'card' },
     h('h2', null, '💾 Sao lưu dữ liệu'),
-    h('p', { class: 'muted' }, 'Tiến độ chỉ nằm trên trình duyệt này. Bấm "Tải tệp sao lưu" để lưu về máy (dùng khi đổi điện thoại hoặc trình duyệt); sang máy mới, bấm "Khôi phục từ tệp" và chọn tệp đó.'),
+    syncBox(),
+    h('p', { class: 'muted' }, 'Muốn giữ thêm một bản riêng thì bấm "Tải tệp sao lưu" để lưu về máy ; khi cần thì bấm "Khôi phục từ tệp" và chọn tệp đó.'),
     h('div', { class: 'row' },
       h('button', { class: 'btn primary', onclick: downloadBackup }, '⬇ Tải tệp sao lưu'),
       h('button', { class: 'btn', onclick: () => file.click() }, '⬆ Khôi phục từ tệp'), file,
       h('span', { class: 'grow' }),
       h('button', { class: 'btn ghost danger', onclick: async () => {
-        if (await confirmDialog('Xóa toàn bộ tiến độ?', 'Từ đã thuộc, lịch sử thi, bài shadowing tự thêm… sẽ bị xóa. Cài đặt và API key được giữ lại.', 'Xóa hết', true)) { clearAll({ keepSettings: true }); toast('Đã xóa tiến độ'); }
+        if (await confirmDialog('Xóa toàn bộ tiến độ?', 'Từ đã thuộc, lịch sử thi, bài shadowing tự thêm… sẽ bị xóa trên mọi máy đang đồng bộ. Lỡ tay thì lấy lại bằng bản sao theo ngày. Cài đặt và API key được giữ lại.', 'Xóa hết', true)) { clearAll({ keepSettings: true }); toast('Đã xóa tiến độ'); }
       } }, 'Xóa tiến độ'),
       h('button', { class: 'btn ghost danger', onclick: async () => {
         if (await confirmDialog('Xóa mọi dữ liệu?', 'Xóa cả cài đặt và API key trên trình duyệt này.', 'Xóa tất cả', true)) { clearAll(); toast('Đã xóa'); setTimeout(() => location.reload(), 600); }
       } }, 'Xóa tất cả'))));
+}
+
+function syncBox() {
+  const line = h('span', { 'aria-live': 'polite' }), more = h('div', { style: { marginTop: '10px' } });
+  const paint = (s) => { const t = s.saved ? new Date(s.saved).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) : '';
+    line.textContent = { off: 'Chưa nối kho lưu, tiến độ chỉ nằm trên trình duyệt này.', wait: 'Đang chuẩn bị…', busy: 'Đang đồng bộ…', ok: `Đã lưu trên máy chủ${t ? ` lúc ${t}` : ''}. Mở máy khác là học tiếp được.`, err: `${s.msg || 'Chưa đồng bộ được.'} Bài học vẫn an toàn trong máy, web sẽ tự thử lại.` }[s.status]; };
+  paint(syncState());
+  const off = onSync((s) => { if (!line.isConnected) return off(); paint(s); });
+  const sel = async () => {
+    clear(more).append(h('span', { class: 'spinner' }));
+    try {
+      const days = await listBackups();
+      clear(more).append(days.length ? h('div', { class: 'row' }, days.map((d) => h('button', { class: 'btn sm', onclick: async () => {
+        if (!(await confirmDialog('Lấy lại bản này?', `Tiến độ trên mọi máy sẽ quay về bản cuối ngày ${d.split('-').reverse().join('/')}.`, 'Lấy lại', true))) return;
+        try { await restoreBackup(d); toast('Đã lấy lại', 'ok'); setTimeout(() => location.reload(), 600); } catch (e) { toast(e.message, 'err'); }
+      } }, d.split('-').reverse().join('/')))) : h('span', { class: 'small muted' }, 'Chưa có bản nào. Bản đầu tiên có từ ngày học thứ hai.'));
+    } catch { clear(more).append(h('span', { class: 'small muted' }, 'Chưa kết nối được máy chủ.')); }
+  };
+  return h('div', { style: { marginBottom: '16px' } }, h('p', null, line), syncState().status === 'off' ? null : h('div', { class: 'row' }, h('button', { class: 'btn sm', onclick: () => syncNow() }, 'Đồng bộ ngay'), h('button', { class: 'btn sm ghost', onclick: sel }, 'Bản sao theo ngày')), more);
 }
 
 export function downloadBackup() {

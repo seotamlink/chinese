@@ -19,7 +19,11 @@ export function load(key, fallback = null) {
   } catch { return fallback; }
 }
 
+const watchers = new Set();
+export function onSave(fn) { watchers.add(fn); return () => watchers.delete(fn); }
+
 export function save(key, value) {
+  for (const fn of watchers) { try { fn(key); } catch { /* bỏ qua */ } }
   const full = PREFIX + key;
   const raw = JSON.stringify(value);
   try {
@@ -90,6 +94,7 @@ export function pushLimited(arr, item, max = 200) {
 export function exportAll() {
   const data = {};
   for (const k of allKeys()) {
+    if (k === 'sync') continue; // sổ đồng bộ riêng của từng máy
     if (k === 'settings') {
       const s = load(k, {});
       data[k] = { ...s, geminiKey: '' }; // không xuất API key
@@ -101,6 +106,7 @@ export function exportAll() {
 export function importAll(obj) {
   if (!obj || obj.app !== 'tieng-trung-khong-kho' || typeof obj.data !== 'object') throw new Error('File không đúng định dạng sao lưu của Tiếng Trung không khó.');
   for (const [k, v] of Object.entries(obj.data)) {
+    if (k === 'sync') continue;
     if (k === 'settings') {
       const cur = load('settings', {});
       save(k, { ...v, geminiKey: cur.geminiKey || v.geminiKey || '' });
@@ -109,5 +115,6 @@ export function importAll(obj) {
 }
 
 export function clearAll({ keepSettings = false } = {}) {
-  for (const k of allKeys()) if (!(keepSettings && k === 'settings')) remove(k);
+  for (const k of allKeys()) if (!(keepSettings && (k === 'settings' || k === 'sync'))) remove(k);
+  if (keepSettings) for (const fn of watchers) fn('progress');
 }

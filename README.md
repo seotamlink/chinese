@@ -91,3 +91,7 @@ Không có máy chủ riêng. Tiến độ, cài đặt và API key chỉ lưu t
 ## Bài học HSK 1 và 2
 
 Mỗi cấp 15 bài tự soạn trong `tools/lessons/hsk1.py` và `hsk2.py`, gồm ngữ pháp, hội thoại và bài tập (HSK 1: 15 câu, HSK 2: 20 câu mỗi bài). Nội dung không lấy từ giáo trình nào. Sửa xong thì chạy `python3 tools/lessons/build.py` để tạo lại `data/lessons/`.
+
+## Lưu tiến độ trên máy chủ
+
+`functions/api/progress.js` lưu tiến độ vào Cloudflare KV (gắn tên `PROGRESS`). Chỉ IP trong biến bí mật `ALLOWED_IPS` được đọc và ghi. Không có KV thì web vẫn chạy, tiến độ nằm trong trình duyệt. API key không bao giờ được gửi lên.

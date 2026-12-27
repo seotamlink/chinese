@@ -3,6 +3,7 @@ import { h, clear, notice, toast } from './ui.js';
 import { getSettings, setSettings, onSettings } from './settings.js';
 import { getLevels, levelKey, DATA_BASE } from './data.js';
 import { stopSpeaking } from './tts.js';
+import { startSync, onRemote } from './sync.js';
 
 const NAV = [
   { group: null, items: [
@@ -216,9 +217,12 @@ async function start() {
     levels = [];
     toast('Không tải được danh sách cấp độ (' + DATA_BASE + 'index.json).', 'err');
   }
+  await startSync().catch(() => { /* học tiếp trên bản trong máy */ });
   syncLevelSelect();
   window.addEventListener('hashchange', route);
   route();
+  // Máy kia vừa học thêm: làm mới các trang tổng quan, không đụng trang đang làm bài
+  onRemote(() => { syncLevelSelect(); if (/^(|today|lessons|progress)$/.test(currentPath())) route(); });
 }
 
 start();
