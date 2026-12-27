@@ -41,13 +41,13 @@ export function talkView(root, lv, ctx) {
       h('p', null, `Thầy hỏi ${COUNT} câu về ${what}. Bạn nói hoặc gõ, thầy sửa ngay rồi hỏi tiếp. Chưa hiểu thì cứ hỏi lại bằng tiếng Việt.`),
       recognitionSupported() ? h('label', null, h('input', { type: 'checkbox', checked: free, onchange: (e) => { free = e.target.checked; } }), ' Tự bật micro sau khi thầy hỏi xong') : notice('warn', '🎙', SR_UNSUPPORTED_MSG),
       h('p', { class: 'small muted' }, 'Giọng nói được Chrome chép thành chữ, câu trả lời gửi tới Google Gemini để chấm. Thầy chấm từ và ngữ pháp, chưa chấm được thanh điệu.'),
-      h('button', { class: 'btn primary lg', onclick: () => { clear(root); stop = session(root, { lv, ctx, words: pick(pool), free, plan: pp.length >= 4 }); } }, 'Bắt đầu')));
+      h('button', { class: 'btn primary lg', onclick: () => { clear(root); stop = session(root, { lv, ctx, words: pick(pool), free, plan: pp.length >= 4, allowed: [...new Set([...'你 我 他 她 是 不 吗 什么 谁 叫 名字 的 有 在 哪儿 好 很 老师 学生 中国 人'.split(' '), ...pool.map((w) => w.hanzi), ...learned.map((w) => w.hanzi)])].join('、') }); } }, 'Bắt đầu')));
   }).catch((e) => { if (alive) root.append(dataProblem(e, 'Từ vựng')); });
   return () => { alive = false; stop?.(); };
 }
 const pick = (pool) => { const out = []; while (out.length < COUNT) out.push(...shuffle(pool)); return out.slice(0, COUNT); };
 
-function session(root, { lv, ctx, words, free, plan }) {
+function session(root, { lv, ctx, words, free, plan, allowed }) {
   const abort = new AbortController();
   const contents = [], marks = [];
   let k = 0, busy = false, rec = null, ended = false, viMic = false, turn = 0;
@@ -69,11 +69,12 @@ function session(root, { lv, ctx, words, free, plan }) {
   const lock = (on) => { busy = on; sendB.disabled = on; help.forEach((b) => { b.disabled = on; }); };
   // Trang tự soạn câu dịch và câu đặt, AI chỉ nghĩ câu hỏi tiếng Trung. Nhờ vậy đáp án không bị lộ và chấm đúng đề.
   const kindOf = (i) => { const w = words[i], kd = KINDS[i % KINDS.length]; return kd === 'translate' && !(w.example?.zh && w.example?.vi) ? 'sentence' : kd; };
-  const wantAsk = (i) => (kindOf(i) === 'ask' ? `Sau đó nghĩ một câu hỏi tiếng Trung rất ngắn, tự nhiên, để em trả lời được và có dịp dùng từ ${words[i].hanzi} (${words[i].pinyin}: ${words[i].meaning_vi}), ghi vào next_zh, next_pinyin, next_vi. next_zh phải là câu hỏi, không phải câu trả lời mẫu.` : 'Để trống next_zh.');
+  const wantAsk = (i) => (kindOf(i) === 'ask' ? `Sau đó nghĩ một câu hỏi tiếng Trung rất ngắn, tự nhiên, để em trả lời được và có dịp dùng từ ${words[i].hanzi} (${words[i].pinyin}: ${words[i].meaning_vi}), ghi vào next_zh, next_pinyin, next_vi. next_zh phải là câu hỏi, tối đa 8 chữ Hán, CHỈ dùng các từ này: ${allowed}. Kiểu câu mẫu: 你叫什么名字？ 他是老师吗？ Không hỏi kiểu “khi … thì nói gì”.` : 'Để trống next_zh.');
   const make = (i, d) => {
     const w = words[i], kd = kindOf(i);
-    if (kd === 'translate') return { vi: `Em nói câu này bằng tiếng Trung: “${w.example.vi}”`, brief: `dịch sang tiếng Trung câu ${JSON.stringify(w.example.vi)}. Câu mẫu: ${w.example.zh}` };
-    if (kd === 'ask' && str(d?.next_zh)) return { vi: 'Em trả lời thầy nhé:', zh: str(d.next_zh), py: str(d.next_pinyin), mean: str(d.next_vi), brief: `trả lời câu hỏi ${JSON.stringify(str(d.next_zh))}` };
+    const hard = kd === 'ask' && [...str(d?.next_zh)].filter((c) => /[㐀-鿿]/.test(c)).length > 10; // hỏi dài quá thì đổi sang câu dịch
+    if (kd === 'translate' || (hard && w.example?.zh && w.example?.vi)) return { vi: `Em nói câu này bằng tiếng Trung: “${w.example.vi}”`, brief: `dịch sang tiếng Trung câu ${JSON.stringify(w.example.vi)}. Câu mẫu: ${w.example.zh}` };
+    if (kd === 'ask' && !hard && str(d?.next_zh)) return { vi: 'Em trả lời thầy nhé:', zh: str(d.next_zh), py: str(d.next_pinyin), mean: str(d.next_vi), brief: `trả lời câu hỏi ${JSON.stringify(str(d.next_zh))}` };
     return { vi: `Em đặt một câu tiếng Trung có từ nghĩa là “${w.meaning_vi}”.`, brief: `đặt một câu tiếng Trung có dùng từ ${w.hanzi} (${w.pinyin}: ${w.meaning_vi})` };
   };
   let cur = null;
