@@ -33,10 +33,15 @@ export async function generate(opts = {}) {
 
 // Cần trả lời nhanh (nói chuyện): model nhẹ trước, lỗi thì mới dùng model trong Cài đặt
 export async function generateFast(opts = {}) {
-  try { return await generateOnce({ timeout: 15000, ...opts, model: LITE }); } catch (e) {
-    const cur = (getSettings().geminiModel || '').replace(/^models\//, '');
-    if (e.name === 'AbortError' || !cur || cur === LITE || !(e.code === 'BAD_JSON' || e.status === 429 || e.status === 404 || e.status >= 500)) throw e;
-    return generateOnce({ timeout: 25000, ...opts, model: cur });
+  const cur = (getSettings().geminiModel || '').replace(/^models\//, '');
+  const plan = [LITE, ...(cur && cur !== LITE ? [cur] : []), LITE]; // hay gặp 503 thoáng qua nên thử lại vài lần
+  for (let n = 0; ; n++) {
+    try { return await generateOnce({ timeout: 15000, ...opts, model: plan[n] }); } catch (e) {
+      const again = e.code === 'BAD_JSON' || e.status === 429 || e.status === 404 || e.status >= 500;
+      if (n >= plan.length - 1 || e.name === 'AbortError' || e.code === 'DAILY_LIMIT' || !again) throw e;
+      if (n) await new Promise((r) => setTimeout(r, 1500));
+      if (opts.signal?.aborted) throw e;
+    }
   }
 }
 
