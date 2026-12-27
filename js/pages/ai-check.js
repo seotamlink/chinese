@@ -332,7 +332,7 @@ async function gradeWriting({ task, text, img, lv, signal }) {
   ].filter(Boolean).join('\n');
   const parts = [{ text: prompt }];
   if (img) parts.push({ inlineData: { mimeType: 'image/jpeg', data: img.split(',')[1] } });
-  const r = await generate({ contents: [{ role: 'user', parts }], temperature: 0.2, signal });
+  const r = await generate({ contents: [{ role: 'user', parts }], temperature: 0.2, signal, timeout: 45000 });
   if (r?.score == null || r.score === '' || !Number.isFinite(Number(r.score)) || !list(r.sentences).length) throw new Error('AI chưa đọc được bài. Hãy thử lại, hoặc chụp ảnh rõ hơn.');
   return r;
 }

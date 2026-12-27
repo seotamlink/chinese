@@ -46,7 +46,7 @@ export async function generateFast(opts = {}) {
 }
 
 // contents: [{role:'user'|'model', parts:[{text}]}]
-async function generateOnce({ system, contents, prompt, json = true, temperature = 0.7, maxTokens = 8192, signal, key, model, timeout = 45000 } = {}) {
+async function generateOnce({ system, contents, prompt, json = true, temperature = 0.7, maxTokens = 8192, signal, key, model, timeout = 25000 } = {}) {
   const s = getSettings();
   const apiKey = (key ?? s.geminiKey ?? '').trim();
   const useShared = !apiKey && !!SHARED_AI_URL;
