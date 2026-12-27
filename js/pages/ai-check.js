@@ -8,6 +8,7 @@ import { completeTask, planPool } from '../plan.js';
 import { vocabState, review } from '../srs.js';
 import { speak, stopSpeaking, hasZhVoice } from '../tts.js';
 import { levelName, dataProblem } from './common.js';
+import { talkView } from './ai-talk.js';
 
 const PASS = 80;
 const POOL_MIN = 4;
@@ -40,19 +41,19 @@ const list = (x) => (Array.isArray(x) ? x : []);
 
 export async function render(root, params, ctx) {
   const lv = ctx.level;
-  root.append(pageHead('Kiểm tra', '检查', `Kiểm tra bài với AI · ${levelName(ctx, lv)}`, 'Làm bài kiểm tra từ các từ vừa học, hoặc gửi bài bạn tự viết để AI chấm, chỉ lỗi và sửa câu.'));
+  root.append(pageHead('Kiểm tra', '检查', `Kiểm tra bài với AI · ${levelName(ctx, lv)}`, 'Thầy AI hỏi trực tiếp, bạn trả lời, thầy sửa ngay. Muốn làm bài giấy hoặc gửi bài tự viết thì đổi thẻ bên dưới.'));
   if (!hasKey()) root.append(h('div', { style: { marginBottom: '16px' } }, notice('warn', '🔑', 'Chưa có API key Gemini. Phần trắc nghiệm vẫn chấm được, còn câu tự viết cần AI. ', h('a', { href: '#/settings' }, 'Thêm key miễn phí'))));
   const tabs = h('div', { class: 'tabs', role: 'tablist' });
   const body = h('div');
   root.append(tabs, body);
-  const TABS = [['test', 'Bài kiểm tra', testView], ['write', 'Chấm bài tự viết', writeView], ['log', 'Lịch sử', logView]];
+  const TABS = [['talk', 'Nói chuyện với thầy AI', talkView], ['test', 'Bài kiểm tra viết', testView], ['write', 'Chấm bài tự viết', writeView], ['log', 'Lịch sử', logView]];
   let off = null;
   const show = (key) => {
     off?.(); stopSpeaking();
     clear(tabs).append(...TABS.map(([k, l]) => h('button', { class: k === key ? 'on' : '', role: 'tab', 'aria-selected': String(k === key), onclick: () => show(k) }, l)));
     off = TABS.find(([k]) => k === key)[2](clear(body), lv, ctx) || null;
   };
-  show('test');
+  show(hasKey() ? 'talk' : 'test');
   return () => { off?.(); stopSpeaking(); };
 }
 
@@ -360,7 +361,7 @@ function logView(root) {
   const top = [...tally].sort((a, b) => b[1] - a[1]).slice(0, 12);
   if (top.length) root.append(h('div', { class: 'card' }, h('h3', null, 'Từ hay sai'), h('div', { class: 'vocab-chips' }, top.map(([z, n]) => h('span', { class: 'badge red' }, h('span', { class: 'zh' }, z), ` × ${n}`)))));
   root.append(h('div', { class: 'card' }, log.map((r) => h('div', { class: 'q' },
-    h('div', { class: 'row' }, h('span', { class: `badge ${r.score >= PASS ? 'jade' : 'gold'}` }, `${r.score}/100`), h('strong', null, r.kind === 'write' ? 'Bài tự viết' : 'Bài kiểm tra'), h('span', { class: 'small muted' }, `HSK ${r.level} · ${fmtDate(r.date)}${r.graded < r.count ? ` · chấm ${r.graded}/${r.count} câu` : ''}`)),
+    h('div', { class: 'row' }, h('span', { class: `badge ${r.score >= PASS ? 'jade' : 'gold'}` }, `${r.score}/100`), h('strong', null, { write: 'Bài tự viết', talk: 'Nói chuyện với thầy AI' }[r.kind] || 'Bài kiểm tra viết'), h('span', { class: 'small muted' }, `HSK ${r.level} · ${fmtDate(r.date)}${r.graded < r.count ? ` · chấm ${r.graded}/${r.count} câu` : ''}`)),
     r.summary ? h('div', { class: 'small', style: { marginTop: '6px' } }, r.summary) : null,
     r.miss?.length ? h('div', { class: 'small' }, 'Sai: ', h('span', { class: 'zh' }, r.miss.join('、'))) : null))));
 }

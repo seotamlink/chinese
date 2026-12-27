@@ -145,3 +145,21 @@ export function playAudio(audio, { repeat, pause, rate, onLine, onRound } = {}) 
   })();
   return { promise, cancel: stopSpeaking };
 }
+
+// Đọc tiếng Việt nếu máy có giọng Việt (Mac: Linh). Không có thì trả về false ngay.
+export async function speakVi(text) {
+  if (!ttsSupported() || !text) return false;
+  const token = currentToken;
+  const v = (await loadVoices()).find((x) => /^vi\b/i.test(x.lang || ''));
+  if (!v || token !== currentToken) return false;
+  return new Promise((resolve) => {
+    const u = new SpeechSynthesisUtterance(text);
+    u.voice = v; u.lang = v.lang; u.rate = 1.05;
+    let done = false;
+    const end = (ok) => { if (!done) { done = true; clearTimeout(guard); resolve(ok && token === currentToken); } };
+    const guard = setTimeout(() => end(true), 2000 + text.length * 160);
+    u.onend = () => end(true);
+    u.onerror = () => end(false);
+    try { synth.speak(u); } catch { end(false); }
+  });
+}
