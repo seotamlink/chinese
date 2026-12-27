@@ -1,11 +1,11 @@
 // Bài học: danh sách bài và ba phần của mỗi bài (ngữ pháp, hội thoại, bài tập).
 import { h, clear, pageHead, notice, toast, icon, shuffle, emptyState } from '../ui.js';
-import { getLessons, getVocab } from '../data.js';
+import { getLessons, getVocab, levelKey } from '../data.js';
 import { getProgress } from '../storage.js';
 import { hasKey } from '../settings.js';
 import { generate } from '../gemini.js';
 import { speak, stopSpeaking, hasZhVoice } from '../tts.js';
-import { LESSON_PARTS, lessonKey, nextLesson, finishLesson, today, PASS } from '../plan.js';
+import { LESSONS, LESSON_PARTS, lessonKey, nextLesson, finishLesson, today, PASS } from '../plan.js';
 import { judge } from './reflex.js';
 import { levelName, dataProblem } from './common.js';
 
@@ -28,30 +28,40 @@ function line(s, { size = '1.35rem', gloss = true, pinyin = true, blank = null }
 }
 const listen = (s, speaker) => [h('button', { class: 'btn sm round', 'aria-label': 'Nghe câu', onclick: () => say(s.zh, { speaker }) }, icon('speaker')), h('button', { class: 'btn sm ghost', onclick: () => say(s.zh, { rate: 0.55, speaker }) }, 'Chậm')];
 
-export async function render(root, params, ctx) {
+// Xem bài cấp khác bằng ?lv= mà không đổi cấp đang học, để bài hằng ngày giữ nguyên
+export async function render(root, params, base) {
+  const want = new URLSearchParams(location.hash.split('?')[1] || '').get('lv');
+  const level = LESSONS[want] ? want : base.level;
+  const ctx = { ...base, level, q: level === String(base.level) ? '' : `?lv=${level}` };
   let lessons, words;
   try { [lessons, words] = await Promise.all([getLessons(ctx.level), getVocab(ctx.level)]); } catch (e) { root.append(dataProblem(e, 'Bài học')); return; }
   if (!ctx.isCurrent()) return;
-  if (!lessons.length) { root.append(pageHead('Bài học', '课', `Bài học ${levelName(ctx, ctx.level)}`, ''), emptyState('课', 'Cấp này chưa có bài học soạn sẵn. Hiện có HSK 1, đổi cấp ở góc trên bên phải.')); return; }
+  if (!lessons.length) { root.append(pageHead('Bài học', '课', `Bài học ${levelName(ctx, ctx.level)}`, ''), levelBar(ctx), emptyState('课', 'Cấp này chưa có bài học soạn sẵn.')); return; }
   const les = params.id && lessons.find((l) => l.id === Number(params.id));
   if (!les) return index(root, lessons, ctx);
   const part = Number(params.part) || 1;
-  root.append(h('div', { class: 'row', style: { marginBottom: '10px' } }, h('a', { class: 'btn sm ghost', href: '#/lessons' }, '‹ Tất cả bài')),
-    pageHead(`Bài ${les.id}`, les.zh, les.title, les.goal));
+  root.append(h('div', { class: 'row', style: { marginBottom: '10px' } }, h('a', { class: 'btn sm ghost', href: `#/lessons${ctx.q}` }, '‹ Tất cả bài')),
+    pageHead(`${levelName(ctx, ctx.level)} · Bài ${les.id}`, les.zh, les.title, les.goal));
   const done = getProgress().lessons[lessonKey(ctx.level, les.id)] || {};
-  root.append(h('nav', { class: 'tabs', 'aria-label': 'Các phần của bài' }, LESSON_PARTS.map((n, i) => h('a', { class: part === i + 1 ? 'on' : '', href: `#/lessons/${les.id}/${i + 1}`, 'aria-current': part === i + 1 ? 'page' : null }, `${i + 1}. ${n}${done[i + 1] ? ' ✓' : ''}`))));
+  root.append(h('nav', { class: 'tabs', 'aria-label': 'Các phần của bài' }, LESSON_PARTS.map((n, i) => h('a', { class: part === i + 1 ? 'on' : '', href: `#/lessons/${les.id}/${i + 1}${ctx.q}`, 'aria-current': part === i + 1 ? 'page' : null }, `${i + 1}. ${n}${done[i + 1] ? ' ✓' : ''}`))));
   if (!await hasZhVoice().catch(() => false)) root.append(notice('warn', '🔇', 'Máy chưa có giọng đọc tiếng Trung. ', h('a', { href: '#/settings' }, 'Xem cách cài')));
   if (!ctx.isCurrent()) return;
   return [grammar, dialog, exercises][part - 1](root, les, ctx, words);
 }
 
+function levelBar(ctx) {
+  return h('div', { class: 'level-strip' }, ctx.levels.filter((l) => Number(levelKey(l)) <= 4).map((l) => { const k = levelKey(l); return LESSONS[k]
+    ? h('a', { class: `level-chip${k === String(ctx.level) ? ' on' : ''}`, href: `#/lessons?lv=${k}`, style: { textDecoration: 'none' } }, l.name_vi)
+    : h('span', { class: 'level-chip', style: { opacity: 0.5 } }, `${l.name_vi} · chưa soạn`); }));
+}
+
 function index(root, lessons, ctx) {
   const P = getProgress().lessons, nx = nextLesson(ctx.level);
-  root.append(pageHead('Bài học', '课', `Bài học ${levelName(ctx, ctx.level)}`, `${lessons.length} bài, mỗi bài 20 từ, 3 phần. Mỗi buổi làm một phần, đi cùng từ mới trong Hôm nay.`));
-  if (nx) root.append(h('p', null, h('a', { class: 'btn primary lg', href: `#/lessons/${nx.id}/${nx.part}` }, `Học tiếp: Bài ${nx.id}, ${LESSON_PARTS[nx.part - 1]}`)));
+  root.append(pageHead('Bài học', '课', `Bài học ${levelName(ctx, ctx.level)}`, ctx.q ? `${lessons.length} bài, mỗi bài 3 phần. Đây không phải cấp bạn đang học hằng ngày, cứ xem hoặc làm thử thoải mái.` : `${lessons.length} bài, mỗi bài 3 phần. Mỗi buổi làm một phần, đi cùng từ mới trong Hôm nay.`), levelBar(ctx));
+  if (nx) root.append(h('p', null, h('a', { class: 'btn primary lg', href: `#/lessons/${nx.id}/${nx.part}${ctx.q}` }, `Học tiếp: Bài ${nx.id}, ${LESSON_PARTS[nx.part - 1]}`)));
   root.append(h('div', { class: 'grid c3' }, lessons.map((l) => {
     const d = P[lessonKey(ctx.level, l.id)] || {}; const n = [1, 2, 3].filter((i) => d[i]).length;
-    return h('a', { class: 'card topic-card', style: { textDecoration: 'none', display: 'block' }, href: `#/lessons/${l.id}` },
+    return h('a', { class: 'card topic-card', style: { textDecoration: 'none', display: 'block' }, href: `#/lessons/${l.id}${ctx.q}` },
       h('div', { class: 'row between' }, h('span', { class: 'badge red' }, `Bài ${l.id}`), n ? h('span', { class: `badge ${n === 3 ? 'jade' : ''}` }, n === 3 ? `Xong${d[3].score != null ? ` · ${d[3].score} điểm` : ''}` : `${n}/3 phần`) : null),
       h('div', { class: 'tzh', style: { marginTop: '10px' } }, l.zh), h('h3', { style: { margin: '4px 0' } }, l.title), h('p', { class: 'small muted', style: { margin: 0 } }, l.goal));
   })));
@@ -61,8 +71,8 @@ function index(root, lessons, ctx) {
 function endBar(les, part, ctx) {
   const d = today();
   const inPlan = d?.lesson?.id === les.id && d.lesson.part === part && d.level === String(ctx.level);
-  return h('div', { class: 'row', style: { marginTop: '20px' } }, h('button', { class: 'btn primary lg', onclick: () => { finishLesson(ctx.level, les.id, part); ctx.navigate(inPlan ? '#/today' : `#/lessons/${les.id}/${part + 1}`); } }, 'Xong phần này'),
-    inPlan ? h('button', { class: 'btn', onclick: () => { finishLesson(ctx.level, les.id, part); ctx.navigate(`#/lessons/${les.id}/${part + 1}`); } }, `Học luôn phần ${LESSON_PARTS[part]}`) : null);
+  return h('div', { class: 'row', style: { marginTop: '20px' } }, h('button', { class: 'btn primary lg', onclick: () => { finishLesson(ctx.level, les.id, part); ctx.navigate(inPlan ? '#/today' : `#/lessons/${les.id}/${part + 1}${ctx.q}`); } }, 'Xong phần này'),
+    inPlan ? h('button', { class: 'btn', onclick: () => { finishLesson(ctx.level, les.id, part); ctx.navigate(`#/lessons/${les.id}/${part + 1}${ctx.q}`); } }, `Học luôn phần ${LESSON_PARTS[part]}`) : null);
 }
 
 // ---------- 1. Ngữ pháp ----------
@@ -134,7 +144,7 @@ export function buildItems(les) {
   const pool = [...les.grammar.flatMap((g) => g.ex), ...les.dialog.lines].filter((s) => core(s.zh).length >= 3);
   const uniq = pool.filter((s, i) => pool.findIndex((x) => x.py.toLowerCase() === s.py.toLowerCase() || x.vi === s.vi) === i);
   const L = shuffle(uniq);
-  const nghe = L.slice(0, 4).map((s) => ({ k: 'listen', s, opts: shuffle([s, ...shuffle(uniq.filter((x) => x !== s)).slice(0, 2)]) }));
+  const nghe = L.slice(0, les.listen || 4).map((s) => ({ k: 'listen', s, opts: shuffle([s, ...shuffle(uniq.filter((x) => x !== s)).slice(0, 2)]) }));
   return [...nghe, ...shuffle(les.fill).map((s) => ({ k: 'fill', s, opts: shuffle(s.options) })), ...shuffle(les.order).map((s) => ({ k: 'order', s })), ...shuffle(les.translate).map((s) => ({ k: 'trans', s }))];
 }
 const NAME = { listen: 'Nghe và chọn nghĩa', fill: 'Chọn từ điền vào chỗ trống', order: 'Xếp thành câu đúng', trans: 'Dịch sang tiếng Trung' };
@@ -229,7 +239,7 @@ function exercises(root, les, ctx) {
       wrong.length ? h('details', { style: { margin: '10px 0' } }, h('summary', null, `Xem lại ${wrong.length} câu sai`), wrong.map((w) => h('div', { class: 'q' }, h('div', { class: 'zh' }, fullZh(w)), h('div', { class: 'small muted' }, w.s.vi)))) : null,
       h('div', { class: 'section-title' }, h('h2', null, `Câu ${total}/${total}: tự viết`)), h('p', null, les.write.prompt), ta,
       h('div', { class: 'row', style: { marginTop: '12px' } }, hasKey() ? h('button', { class: 'btn primary', onclick: grade }, 'Nhờ AI chấm') : h('a', { class: 'btn', href: '#/settings' }, 'Nhập API key để AI chấm'), h('button', { class: 'btn ghost', onclick: () => { sample.hidden = !sample.hidden; } }, 'Xem bài mẫu')), out, sample,
-      h('div', { class: 'row', style: { marginTop: '20px' } }, h('a', { class: 'btn primary', href: '#/today' }, 'Về bài hôm nay'), h('button', { class: 'btn', onclick: () => ctx.navigate(location.hash) }, 'Làm lại'), nx ? h('a', { class: 'btn', href: `#/lessons/${nx.id}/${nx.part}` }, `Bài ${nx.id}: ${LESSON_PARTS[nx.part - 1]}`) : null));
+      h('div', { class: 'row', style: { marginTop: '20px' } }, h('a', { class: 'btn primary', href: '#/today' }, 'Về bài hôm nay'), h('button', { class: 'btn', onclick: () => ctx.navigate(location.hash) }, 'Làm lại'), nx ? h('a', { class: 'btn', href: `#/lessons/${nx.id}/${nx.part}${ctx.q}` }, `Bài ${nx.id}: ${LESSON_PARTS[nx.part - 1]}`) : null));
   };
   const onKey = (e) => {
     if (i >= queue.length || e.target.matches('input,textarea,select')) return;

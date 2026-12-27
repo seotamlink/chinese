@@ -88,6 +88,6 @@ Không có máy chủ riêng. Tiến độ, cài đặt và API key chỉ lưu t
 
 `data/audio/tones.json`: giọng người thật lấy từ [Audio-CMN](https://github.com/hugolpz/audio-cmn) (Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez), giấy phép [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Đã gộp thành một file, không sửa nội dung âm thanh.
 
-## Bài học HSK 1
+## Bài học HSK 1 và 2
 
-15 bài tự soạn trong `tools/lessons/hsk1.py`, mỗi bài gồm ngữ pháp, hội thoại và 15 câu bài tập. Nội dung không lấy từ giáo trình nào. Sửa xong thì chạy `python3 tools/lessons/build.py` để tạo lại `data/lessons/hsk1.json`.
+Mỗi cấp 15 bài tự soạn trong `tools/lessons/hsk1.py` và `hsk2.py`, gồm ngữ pháp, hội thoại và bài tập (HSK 1: 15 câu, HSK 2: 20 câu mỗi bài). Nội dung không lấy từ giáo trình nào. Sửa xong thì chạy `python3 tools/lessons/build.py` để tạo lại `data/lessons/`.

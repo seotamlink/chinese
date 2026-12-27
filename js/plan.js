@@ -17,7 +17,7 @@ export function nextToneDay(p = getProgress()) {
 }
 
 // Bài học soạn sẵn: số bài của mỗi cấp, mỗi bài 3 phần, mỗi buổi học một phần
-export const LESSONS = { 1: 15 };
+export const LESSONS = { 1: 15, 2: 15 };
 export const LESSON_PARTS = ['Ngữ pháp', 'Hội thoại', 'Bài tập'];
 export const lessonKey = (level, id) => `${level}-${id}`;
 export function nextLesson(level, p = getProgress()) {
@@ -111,7 +111,7 @@ export function tasksFor(d, { due }) {
   add('Ôn lại', 'review', 'Ôn từ đến hạn', `${due} từ cần ôn`, m.review, '#/today/review', due > 0 || !!d.tasks.review);
   add('Mới', 'tone', `Thanh điệu ngày ${d.tone}/${TONE_DAYS}`, 'Nghe và phân biệt thanh', m.tone || 20, `#/tones/${d.tone}`, !!d.tone && !d.rest);
   add('Mới', 'new', `${d.words.length} từ mới`, 'Xem nghĩa, nghe, rồi tự nhớ lại', m.new, '#/today/new', d.words.length > 0);
-  add('Mới', 'lesson', d.lesson ? `Bài ${d.lesson.id}: ${LESSON_PARTS[d.lesson.part - 1]}` : '', ['Đọc giải thích, nghe câu mẫu', 'Nghe, hiểu, rồi đóng vai', '15 câu, chấm ngay'][(d.lesson?.part || 1) - 1], m.lesson, `#/lessons/${d.lesson?.id}/${d.lesson?.part}`, !!d.lesson);
+  add('Mới', 'lesson', d.lesson ? `Bài ${d.lesson.id}: ${LESSON_PARTS[d.lesson.part - 1]}` : '', ['Đọc giải thích, nghe câu mẫu', 'Nghe, hiểu, rồi đóng vai', 'Làm bài tập, chấm ngay'][(d.lesson?.part || 1) - 1], m.lesson, `#/lessons/${d.lesson?.id}/${d.lesson?.part}`, !!d.lesson);
   add('Củng cố', 'shadow', 'Nghe và nhại theo', 'Câu của các từ trong bài', m.shadow, '#/today/shadow', learn);
   add('Củng cố', 'reflex', 'Phản xạ câu', 'Nhìn tiếng Việt, dựng câu tiếng Trung', m.reflex, '#/reflex?src=plan', learn);
   // Buổi lẻ tập gõ, buổi chẵn nghe chép: cùng luyện gõ nên thay phiên cho khỏi dài thêm
