@@ -88,6 +88,8 @@ function markNav(path) {
   }
 }
 
+const staleCode = (e) => e instanceof SyntaxError || /dynamically imported module|Importing a module script failed|does not provide an export/i.test(e?.message || '');
+
 async function route() {
   const seq = ++renderSeq;
   const path = currentPath();
@@ -128,10 +130,16 @@ async function route() {
   } catch (e) {
     if (seq !== renderSeq) return;
     console.warn(e);
+    // Trang mở sẵn từ trước khi web có bản mới: code cũ và mới lệch nhau → tự tải lại một lần
+    if (staleCode(e)) {
+      let last = 0;
+      try { last = Number(sessionStorage.getItem('ttkk:reload')) || 0; if (Date.now() - last > 60000) sessionStorage.setItem('ttkk:reload', String(Date.now())); else last = -1; } catch { last = -1; }
+      if (last >= 0) { location.reload(); return; }
+    }
     clear(container).append(h('div', { class: 'card' },
       notice('err', '⚠️', h('p', null, h('strong', null, 'Không mở được trang này. ')), h('p', null, e.message || String(e))),
       h('div', { class: 'row', style: { marginTop: '14px' } },
-        h('button', { class: 'btn primary', onclick: () => route() }, 'Thử lại'),
+        h('button', { class: 'btn primary', onclick: () => (staleCode(e) ? location.reload() : route()) }, 'Thử lại'),
         h('a', { class: 'btn', href: '#/' }, 'Về trang chủ'))));
   }
   try { main.focus({ preventScroll: true }); } catch { /* */ }
