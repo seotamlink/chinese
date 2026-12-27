@@ -94,4 +94,6 @@ Mỗi cấp 15 bài tự soạn trong `tools/lessons/hsk1.py` và `hsk2.py`, g�
 
 ## Lưu tiến độ trên máy chủ
 
-`functions/api/progress.js` lưu tiến độ vào Cloudflare KV (gắn tên `PROGRESS`). Chỉ IP trong biến bí mật `ALLOWED_IPS` được đọc và ghi. Không có KV thì web vẫn chạy, tiến độ nằm trong trình duyệt. API key không bao giờ được gửi lên.
+`functions/api/progress.js` lưu tiến độ vào Cloudflare KV (gắn tên `PROGRESS`). Chỉ ai qua được lớp khóa (IP trong `ALLOWED_IPS` hoặc đúng `SITE_PASSWORD`) mới đọc và ghi được. Không có KV thì web vẫn chạy, tiến độ nằm trong trình duyệt. API key không bao giờ được gửi lên.
+
+Đặt biến bí mật `GEMINI_API_KEY` trên Cloudflare thì mọi máy dùng chung key AI qua `functions/api/ai.js`, key không lộ ra trình duyệt.

@@ -22,7 +22,7 @@ export async function render(root) {
   root.append(h('div', { class: 'grid c2' },
     h('div', { class: 'card' },
       h('h2', null, '🤖 Trí tuệ nhân tạo (Gemini)'),
-      SHARED_AI_URL ? h('div', { style: { marginBottom: '12px' } }, notice('ok', '✅', 'Web đã có AI dùng chung — bạn KHÔNG cần dán key, cứ dùng luôn. Chỉ dán key riêng nếu muốn dùng nhiều hơn giới hạn mỗi ngày.')) : null,
+      SHARED_AI_URL ? h('div', { style: { marginBottom: '12px' } }, notice('ok', '✅', 'Key AI đã có trên máy chủ, mọi máy của bạn dùng chung. Ô dưới để trống là được.')) : null,
       h('label', { class: 'field' }, h('span', null, 'API key Gemini'),
         h('div', { class: 'row', style: { flexWrap: 'nowrap' } }, keyInput,
           h('button', { class: 'btn sm', type: 'button', onclick: (e) => { keyInput.type = keyInput.type === 'password' ? 'text' : 'password'; e.target.textContent = keyInput.type === 'password' ? 'Hiện' : 'Ẩn'; } }, 'Hiện')),

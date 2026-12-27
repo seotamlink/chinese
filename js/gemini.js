@@ -71,7 +71,7 @@ async function generateOnce({ system, contents, prompt, json = true, temperature
     res = useShared
       ? await fetch(SHARED_AI_URL, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'X-TTKK': '1' },
           body: JSON.stringify({ model: m, body }),
           signal: ac.signal,
         })
@@ -90,8 +90,8 @@ async function generateOnce({ system, contents, prompt, json = true, temperature
   try { data = await res.json(); } catch (e) { if (late) throw tooLate(); if (signal?.aborted) throw e; } finally { tidy(); }
   if (!res.ok) {
     if (useShared && data?.error?.status === 'DAILY_LIMIT') throw new GeminiError(data.error.message, 429, 'DAILY_LIMIT');
-    if (useShared && res.status === 429) throw new GeminiError('AI chung đang quá tải vì nhiều người dùng cùng lúc. Đợi 1 phút rồi thử lại, hoặc dán key Gemini riêng trong Cài đặt.', 429);
-    if (useShared && (res.status === 400 || res.status === 403) && /API key/i.test(data?.error?.message || '')) throw new GeminiError('Máy chủ AI chung đang gặp sự cố cấu hình. Bạn có thể dán key Gemini riêng trong Cài đặt để dùng tạm.', res.status);
+    if (useShared && res.status === 429) throw new GeminiError('Key AI đã hết lượt miễn phí tạm thời. Đợi khoảng 1 phút rồi thử lại.', 429);
+    if (useShared && (res.status === 400 || res.status === 403) && /API key/i.test(data?.error?.message || '')) throw new GeminiError('Key AI trên máy chủ không đúng. Kiểm tra lại GEMINI_API_KEY trong Cloudflare, hoặc dán key riêng trong Cài đặt để dùng tạm.', res.status);
     throw new GeminiError(friendlyError(res.status, data), res.status);
   }
   const cand = data?.candidates?.[0];
@@ -140,7 +140,7 @@ export function rubricText(rubric) {
 
 // Có dùng được AI không (key riêng hoặc máy trung gian chung)
 export const aiAvailable = () => !!(getSettings().geminiKey || '').trim() || !!SHARED_AI_URL;
-export const sharedAvailable = () => !!SHARED_AI_URL;
+export const sharedAvailable = () => false; // tìm video YouTube cần máy trung gian riêng, chưa bật
 
 // Tìm video YouTube qua máy trung gian (route yt_search). Lỗi code NO_SHARED / NO_YOUTUBE_KEY → web dùng phương án mở YouTube.
 export async function ytSearch(q, maxResults = 12, { signal } = {}) {

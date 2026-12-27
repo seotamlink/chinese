@@ -4,6 +4,7 @@ import { getSettings, setSettings, onSettings } from './settings.js';
 import { getLevels, levelKey, DATA_BASE } from './data.js';
 import { stopSpeaking } from './tts.js';
 import { startSync, onRemote } from './sync.js';
+import { findSharedAI } from './config.js';
 
 const NAV = [
   { group: null, items: [
@@ -217,7 +218,7 @@ async function start() {
     levels = [];
     toast('Không tải được danh sách cấp độ (' + DATA_BASE + 'index.json).', 'err');
   }
-  await startSync().catch(() => { /* học tiếp trên bản trong máy */ });
+  await Promise.all([startSync().catch(() => { /* học tiếp trên bản trong máy */ }), Promise.race([findSharedAI(), new Promise((r) => setTimeout(r, 3500))])]);
   syncLevelSelect();
   window.addEventListener('hashchange', route);
   route();

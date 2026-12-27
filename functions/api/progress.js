@@ -1,5 +1,5 @@
-// Kho tiến độ học (Cloudflare KV, tên gắn: PROGRESS). Chỉ IP trong ALLOWED_IPS được đọc và ghi:
-// vào web bằng mật khẩu cũng không mở được kho này.
+// Kho tiến độ học (Cloudflare KV, tên gắn: PROGRESS). Chỉ ai đã qua lớp khóa ở _middleware.js
+// (IP được phép hoặc đúng mật khẩu) mới đọc và ghi được.
 //   GET              → { id, ids, at, data }    bản hiện tại (id rỗng = chưa có gì); ids = các lần ghi trước đó
 //   GET ?days        → { days: [...] }          bản cuối của từng ngày đã học, giữ 30 ngày
 //   GET ?day=ngày    → { id, ids, at, data }    một bản sao
@@ -10,10 +10,8 @@ const EMPTY = { id: '', ids: [], at: 0, data: null };
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 const dayOf = (t) => new Date(t + 8 * 36e5).toISOString().slice(0, 10); // ngày theo giờ Philippines
 
-export async function onRequest({ request, env }) {
-  const ip = request.headers.get('CF-Connecting-IP');
-  const allowed = String(env.ALLOWED_IPS || '').split(',').map((x) => x.trim()).filter(Boolean);
-  if (!ip || !allowed.includes(ip)) return json(403, { error: 'ip' });
+export async function onRequest({ request, env, data }) {
+  if (!data?.auth) return json(403, { error: 'auth' });
   // Chặn trang web khác lén gọi bằng trình duyệt của bạn: tiêu đề riêng này buộc phải cùng địa chỉ
   if (request.headers.get('X-TTKK') !== '1') return json(403, { error: 'origin' });
   const kv = env.PROGRESS;

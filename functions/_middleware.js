@@ -37,6 +37,10 @@ function page(status, msg, form = true) {
 <main><h1>Trang riêng tư</h1><p>${msg}</p>${form ? '<form method="post" action="/__vao"><label>Mật khẩu<input type="password" name="password" autocomplete="current-password" required autofocus></label><button>Vào học</button></form>' : ''}</main></html>`, { status, headers: HEADERS });
 }
 
+// Sai mật khẩu quá nhiều thì khóa địa chỉ đó 15 phút (đếm trong KV nếu có gắn)
+const TRIES = 8;
+const tries = async (env, ip) => Number((await env.PROGRESS?.get(`sai:${ip}`)) || 0);
+
 async function serve(next) {
   const res = await next();
   const out = new Response(res.body, res);
@@ -44,18 +48,22 @@ async function serve(next) {
   return out;
 }
 
-export async function onRequest({ request, env, next }) {
+export async function onRequest({ request, env, next, data }) {
+  data.auth = '';
   // CF-Connecting-IP do Cloudflare ghi, người truy cập không tự giả được
   const ip = request.headers.get('CF-Connecting-IP');
   const allowed = String(env.ALLOWED_IPS || '').split(',').map((x) => x.trim()).filter(Boolean);
-  if (ip && allowed.includes(ip)) return serve(next);
+  if (ip && allowed.includes(ip)) { data.auth = 'ip'; return serve(next); }
   const secret = env.SITE_PASSWORD;
   if (typeof secret !== 'string' || secret.length < MIN) return page(503, 'Web đang khóa.', false);
   const url = new URL(request.url);
   if (url.pathname === '/__vao' && request.method === 'POST') {
+    const bad = await tries(env, ip);
+    if (bad >= TRIES) return page(429, 'Sai quá nhiều lần. Đợi 15 phút rồi thử lại.', false);
     let given = '';
     try { given = String((await request.formData()).get('password') || ''); } catch { /* dữ liệu hỏng → coi như sai */ }
     if (!same(await sign('so-sanh', given), await sign('so-sanh', secret))) {
+      await env.PROGRESS?.put(`sai:${ip}`, String(bad + 1), { expirationTtl: 900 });
       await new Promise((r) => setTimeout(r, 1000));
       return page(401, 'Mật khẩu chưa đúng. Thử lại nhé.');
     }
@@ -63,5 +71,6 @@ export async function onRequest({ request, env, next }) {
     return new Response(null, { status: 303, headers: { Location: '/', 'Cache-Control': 'no-store', 'Set-Cookie': `${COOKIE}=${exp}.${await sign(secret, 'phien:' + exp)}; Path=/; Max-Age=${DAYS * 86400}; HttpOnly; Secure; SameSite=Lax` } });
   }
   if (!(await validSession(request, secret))) return page(401, 'Nhập mật khẩu để vào học.');
+  data.auth = 'password';
   return serve(next);
 }
