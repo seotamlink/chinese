@@ -8,6 +8,8 @@ const DEFAULTS = {
   voiceFemale: '',
   voiceMale: '',
   voiceNarrator: '',
+  voiceMix: true, // luyện nghe thì đổi giọng theo từng câu
+  mixVoices: null, // null = mọi giọng tốt, hoặc danh sách voiceURI tự chọn
   rate: 0.9,
   showPinyin: true,
   theme: 'auto',

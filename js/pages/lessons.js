@@ -11,7 +11,7 @@ import { levelName, dataProblem } from './common.js';
 
 const HAN = /[㐀-鿿]/;
 const core = (s) => [...String(s || '')].filter((c) => HAN.test(c)).join('');
-const MALE = new Set(['阿南', '李先生', '老板']);
+const MALE = new Set(['阿南', '李先生', '老板']), OTHER = new Set(['小雪', '店员']);
 const say = (t, o = {}) => { stopSpeaking(); return speak(t, o).catch((e) => toast(e.message, 'err')); };
 const isWord = (t) => t.length > 1;
 
@@ -82,7 +82,7 @@ function grammar(root, les, ctx, words) {
 function dialog(root, les, ctx) {
   const D = les.dialog, who = [...new Set(D.lines.map((l) => l.who))];
   let run = 0, role = '', hideVi = false, go = null;
-  const voiceOf = (w) => (MALE.has(w) ? '男' : '女');
+  const voiceOf = (w) => (MALE.has(w) ? '男' : OTHER.has(w) ? '旁白' : '女');
   const box = h('div', { class: 'card' }), ctl = h('div', { class: 'row', style: { margin: '14px 0' } });
   const rows = D.lines.map((l) => {
     const text = h('div'), vi = h('div', { class: 'small' }, l.vi);

@@ -1,6 +1,7 @@
 // Đọc tiếng Trung bằng speechSynthesis, phân biệt giọng 男 / 女 / 旁白.
 import { getSettings } from './settings.js';
 import { fetchJSON } from './data.js';
+import { dayKey } from './storage.js';
 
 const synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
 export const ttsSupported = () => !!synth && typeof SpeechSynthesisUtterance !== 'undefined';
@@ -34,7 +35,26 @@ export async function zhVoices() {
   const all = await loadVoices();
   const main = all.filter(isZh);
   const list = main.length ? main : all.filter(anyZh);
-  return [...list.filter((v) => !isPoor(v)), ...list.filter(isPoor)];
+  // Cùng một tên có thể có bản Premium, Enhanced và bản nén: bản tốt đứng trước
+  const good = list.filter((v) => !isPoor(v)).sort((a, b) => quality(b) - quality(a));
+  return [...good, ...list.filter(isPoor)];
+}
+export const quality = (v) => { const s = `${v.name} ${v.voiceURI}`; return /premium|高级|natural|neural/i.test(s) ? 2 : /enhanced|增强|优化|cao cấp|nâng cao/i.test(s) ? 1 : 0; };
+
+// Các giọng dùng khi luyện nghe
+export async function mixPool() {
+  const list = await zhVoices(), sel = getSettings().mixVoices;
+  if (Array.isArray(sel)) { const own = list.filter((v) => sel.includes(v.voiceURI)); if (own.length) return own; }
+  const good = list.filter((v) => !isPoor(v));
+  const uniq = (good.length ? good : list.slice(0, 1)).filter((v, i, a) => a.findIndex((x) => x.name.replace(/\s*\(.*/, '') === v.name.replace(/\s*\(.*/, '')) === i);
+  return uniq;
+}
+// Cùng một câu trong ngày giữ một giọng để nghe lại không bị đổi, sang ngày khác thì đổi
+async function mixVoice(text) {
+  const pool = await mixPool();
+  let n = 7;
+  for (const c of text + dayKey()) n = (n * 31 + c.codePointAt(0)) >>> 0;
+  return pool.length ? { voice: pool[n % pool.length], pitch: 1 } : voiceFor('女');
 }
 
 const FEMALE_RE = /(female|woman|xiaoxiao|xiaoyi|xiaohan|xiaomo|xiaorui|xiaoshuang|xiaoxuan|xiaoyan|xiaozhen|huihui|yaoyao|tingting|ting-ting|meijia|sinji|lili|lisa|女)/i;
@@ -58,7 +78,7 @@ export async function voiceFor(speaker) {
   const males = good.filter((v) => guessGender(v) === 'm');
   const female = byName(s.voiceFemale) || favorite(good, FAV_F) || females.find((v) => /natural|online/i.test(v.name)) || females[0] || list[0] || null;
   const male = byName(s.voiceMale) || favorite(good, FAV_M) || males.find((v) => /natural|online/i.test(v.name)) || males[0] || good.find((v) => v !== female) || female;
-  const narrator = byName(s.voiceNarrator) || female; // giọng dẫn mặc định dùng luôn giọng nữ
+  const narrator = byName(s.voiceNarrator) || favorite(good, [/yu-?shu/i]) || good.find((v) => v !== female && v !== male) || female;
   if (speaker === '男') {
     // cùng một giọng với nữ → hạ pitch rõ rệt để phân biệt
     return { voice: male, pitch: male === female ? 0.62 : 1 };
@@ -98,10 +118,11 @@ export async function sayHuman(text, { slow = false, speaker = '女' } = {}) {
 }
 
 // Đọc một câu. Promise resolve khi xong (hoặc bị dừng → resolve false).
-export async function speak(text, { speaker = '女', rate, token } = {}) {
+// Không ghi speaker = câu luyện tập, được đổi giọng. Có speaker = vai cố định trong hội thoại, đề thi.
+export async function speak(text, { speaker, rate, token, voice: only } = {}) {
   if (!ttsSupported()) throw new Error('Trình duyệt không hỗ trợ đọc văn bản (Text-to-Speech). Hãy dùng Chrome, Edge hoặc Safari mới.');
   const myToken = token ?? currentToken;
-  const { voice, pitch } = await voiceFor(speaker);
+  const { voice, pitch } = only ? { voice: only, pitch: 1 } : !speaker && getSettings().voiceMix !== false ? await mixVoice(text) : await voiceFor(speaker || '女');
   if (myToken !== currentToken) return false;
   return new Promise((resolve) => {
     const u = new SpeechSynthesisUtterance(text);

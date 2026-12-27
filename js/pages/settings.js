@@ -2,7 +2,7 @@ import { SHARED_AI_URL } from '../config.js';
 import { h, clear, pageHead, toast, notice, confirmDialog } from '../ui.js';
 import { getSettings, setSettings } from '../settings.js';
 import { testKey } from '../gemini.js';
-import { zhVoices, speak, ttsSupported, voiceFor, isPoor } from '../tts.js';
+import { zhVoices, speak, ttsSupported, voiceFor, isPoor, stopSpeaking, mixPool, quality } from '../tts.js';
 import { recognitionSupported, recorderSupported } from '../speech.js';
 import { exportAll, importAll, clearAll, storageAvailable } from '../storage.js';
 
@@ -99,6 +99,22 @@ export async function render(root) {
         h('div', null, h('label', null, h('input', { type: 'checkbox', checked: s.showPinyin !== false, onchange: (e) => setSettings({ showPinyin: e.target.checked }) }), ' Hiện pinyin mặc định')),
         h('div', { style: { marginTop: '8px' } }, 'Giao diện: ', h('select', { class: 'select', onchange: (e) => setSettings({ theme: e.target.value }) },
           [['auto', 'Theo hệ thống'], ['light', 'Sáng'], ['dark', 'Tối']].map(([v, l]) => h('option', { value: v, selected: (s.theme || 'auto') === v }, l))))))));
+
+  // Đổi giọng khi luyện
+  if (voices.length) {
+    const pool = new Set((await mixPool()).map((v) => v.voiceURI));
+    const saveMix = () => setSettings({ mixVoices: [...pool] });
+    const box = h('div', { class: 'grid c3', style: { gap: '4px 16px' } }, voices.map((v) => h('div', { class: 'row', style: { flexWrap: 'nowrap', justifyContent: 'space-between' } },
+      h('label', { class: 'small', style: { minWidth: 0 } }, h('input', { type: 'checkbox', checked: pool.has(v.voiceURI), onchange: (e) => {
+        if (e.target.checked) pool.add(v.voiceURI); else if (pool.size === 1) { e.target.checked = true; toast('Phải giữ ít nhất một giọng.'); return; } else pool.delete(v.voiceURI);
+        saveMix();
+      } }), ` ${v.name.replace(/ \(Chinese.*/, '')}${quality(v) === 2 ? ' · Premium' : quality(v) === 1 ? ' · Enhanced' : ''}${isPoor(v) ? ' · nghe cứng' : ''}`),
+      h('button', { class: 'btn sm ghost', type: 'button', onclick: () => { stopSpeaking(); speak('你好！今天天气很好，我们去吃饭吧。', { voice: v }).catch((e) => toast(e.message, 'err')); } }, '▶ Thử'))));
+    voiceCard.append(h('div', { style: { marginTop: '18px' } }, h('label', null, h('input', { type: 'checkbox', checked: s.voiceMix !== false, onchange: (e) => { setSettings({ voiceMix: e.target.checked }); box.hidden = !e.target.checked; box.style.display = e.target.checked ? '' : 'none'; } }), ' ', h('strong', null, 'Đổi giọng khi luyện')),
+      h('p', { class: 'hint' }, 'Mỗi từ, mỗi câu do một giọng khác đọc để tai quen nhiều người nói. Hội thoại và đề thi vẫn dùng ba giọng ở trên.'), box,
+      h('details', { class: 'small', style: { marginTop: '10px' } }, h('summary', { style: { cursor: 'pointer' } }, 'Thêm giọng mới'), h('ul', { style: { paddingLeft: '18px' } }, h('li', null, 'Mac: Cài đặt hệ thống → Trợ năng → Nội dung được đọc → Giọng nói hệ thống → Quản lý giọng nói → Tiếng Trung (Trung Quốc đại lục). Chọn bản Premium hoặc Enhanced, tải xong thì thoát hẳn Chrome rồi mở lại.'), h('li', null, 'Microsoft Edge có sẵn nhiều giọng Trung tự nhiên, không cần tải.')))));
+    if (s.voiceMix === false) box.style.display = 'none';
+  }
 
   // ---------- Dữ liệu ----------
   const file = h('input', { type: 'file', accept: 'application/json,.json', hidden: true, onchange: async () => {
