@@ -5,10 +5,11 @@ import { getSettings, setSettings } from '../settings.js';
 import { testKey } from '../gemini.js';
 import { zhVoices, speak, ttsSupported, voiceFor, isPoor, stopSpeaking, mixPool, quality, NEURAL_VOICES, detectNeuralTts } from '../tts.js';
 import { neuralHelp } from '../neural-help.js';
+import { googleAudio, GOOGLE_VOICES } from '../google-voice.js';
 import { recognitionSupported, recorderSupported } from '../speech.js';
 import { exportAll, importAll, clearAll, storageAvailable } from '../storage.js';
 
-const MODELS = ['gemini-flash-latest', 'gemini-flash-lite-latest'];
+const MODELS = [['auto', 'Tự chọn bản tốt nhất (nên dùng)'], ['gemini-4-carbon', 'Gemini 4 Carbon · giỏi nhất, cần bật thanh toán'], ['gemini-3.8-flash', 'Gemini 3.8 Flash · giỏi, nhanh'], ['gemini-flash-lite-latest', 'Gemini Flash Lite · nhẹ nhất']];
 
 export async function render(root) {
   const s = getSettings();
@@ -17,9 +18,9 @@ export async function render(root) {
 
   // ---------- AI ----------
   const keyInput = h('input', { class: 'input', type: 'password', value: s.geminiKey || '', placeholder: 'Dán API key dạng AIza…', autocomplete: 'off', spellcheck: false, 'aria-label': 'API key Gemini' });
-  const modelInput = h('input', { class: 'input', value: s.geminiModel || 'gemini-flash-latest', list: 'modelList', 'aria-label': 'Tên model' });
+  const modelInput = h('select', { class: 'select', style: { width: '100%', minWidth: 0 }, 'aria-label': 'Bản AI', onchange: () => saveKey() }, MODELS.map(([v, l]) => h('option', { value: v, selected: v === s.geminiModel }, l)));
   const keyStatus = h('div', { 'aria-live': 'polite' });
-  const saveKey = () => { setSettings({ geminiKey: keyInput.value.trim(), geminiModel: modelInput.value.trim() || 'gemini-flash-latest' }); toast('Đã lưu cài đặt AI', 'ok'); };
+  const saveKey = () => { setSettings({ geminiKey: keyInput.value.trim(), geminiModel: modelInput.value }); toast('Đã lưu cài đặt AI', 'ok'); };
   root.append(h('div', { class: 'grid c2' },
     h('div', { class: 'card' },
       h('h2', null, '🤖 Trí tuệ nhân tạo (Gemini)'),
@@ -28,14 +29,14 @@ export async function render(root) {
         h('div', { class: 'row', style: { flexWrap: 'nowrap' } }, keyInput,
           h('button', { class: 'btn sm', type: 'button', onclick: (e) => { keyInput.type = keyInput.type === 'password' ? 'text' : 'password'; e.target.textContent = keyInput.type === 'password' ? 'Hiện' : 'Ẩn'; } }, 'Hiện')),
         h('div', { class: 'hint' }, 'Key chỉ lưu trong trình duyệt của bạn và được gửi thẳng tới Google, không qua máy chủ nào khác. Khi xuất tiến độ, key không được xuất.')),
-      h('label', { class: 'field' }, h('span', null, 'Model'), modelInput, h('datalist', { id: 'modelList' }, MODELS.map((m) => h('option', { value: m }))), h('div', { class: 'hint' }, 'Mặc định gemini-flash-latest. Hết hạn mức (lỗi 429) thì thử gemini-flash-lite-latest.')),
+      h('label', { class: 'field' }, h('span', null, 'Bản AI'), modelInput, h('div', { class: 'hint' }, 'Hết lượt hoặc bận thì web tự xuống bản nhẹ hơn.')),
       h('div', { class: 'row' },
         h('button', { class: 'btn primary', onclick: saveKey }, 'Lưu'),
         h('button', { class: 'btn', onclick: async (e) => {
           saveKey();
           const b = e.currentTarget; b.disabled = true;
           clear(keyStatus).append(h('p', { class: 'small' }, h('span', { class: 'spinner' }), ' Đang kiểm tra…'));
-          try { await testKey(keyInput.value.trim(), modelInput.value.trim()); clear(keyStatus).append(notice('ok', '✅', 'Key hoạt động! Các tính năng AI đã sẵn sàng.')); }
+          try { const m = await testKey(keyInput.value.trim()); clear(keyStatus).append(notice('ok', '✅', `Key chạy tốt. Bản giỏi nhất dùng được lúc này: ${MODELS.find(([v]) => v === m)?.[1] || m}.`)); }
           catch (err) { clear(keyStatus).append(notice('err', '❌', err.message)); }
           b.disabled = false;
         } }, 'Kiểm tra key'),
@@ -106,6 +107,17 @@ export async function render(root) {
       nrow('Giọng AI nam (男)', nm, '你好，我是阿南，你今天忙吗？'),
       nrow('Giọng AI dẫn (旁白)', nn, '你好，我们开始上课吧。'),
       h('label', { class: 'field' }, h('span', null, 'Địa chỉ máy đọc'), ttsUrl))));
+
+  // Giọng thầy giáo (Google)
+  const tv = h('select', { class: 'select', style: { width: '100%', minWidth: 0 }, onchange: () => { setSettings({ teacherVoice: tv.value }); } }, [...GOOGLE_VOICES, ['may', 'Giọng có sẵn của máy (Yu-shu)']].map(([v, l]) => h('option', { value: v, selected: v === s.teacherVoice }, l)));
+  const tvNote = h('div', { class: 'hint', 'aria-live': 'polite' }, 'Giọng Google có giới hạn số câu mỗi ngày với key miễn phí. Hết lượt thì thầy đọc bằng giọng có sẵn.');
+  const tryTeacher = async (e) => {
+    const b = e.currentTarget, text = '你好，我们开始上课吧。'; b.disabled = true; stopSpeaking();
+    if (tv.value !== 'may' && !(await googleAudio(text, tv.value))) tvNote.textContent = 'Giọng Google đang hết lượt hoặc bận, tạm đọc bằng giọng có sẵn.';
+    b.disabled = false;
+    speak(text, { speaker: '旁白', teacher: true }).catch((x) => toast(x.message, 'err'));
+  };
+  voiceCard.append(h('label', { class: 'field' }, h('span', null, 'Giọng thầy giáo'), h('div', { class: 'row', style: { flexWrap: 'nowrap' } }, tv, h('button', { class: 'btn sm', type: 'button', onclick: tryTeacher }, '▶ Thử')), tvNote));
 
   const support = h('div', { class: 'stack', style: { marginBottom: '14px' } },
     ttsSupported() ? null : notice('err', '🔇', 'Trình duyệt không hỗ trợ đọc văn bản. Hãy dùng Chrome, Edge hoặc Safari.'),

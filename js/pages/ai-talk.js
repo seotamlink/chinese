@@ -109,7 +109,7 @@ function session(root, { lv, ctx, words, free, readVi, plan, rev = [], allowed }
   const talk = async (parts) => {
     const me = ++turn;
     for (const [l, t] of parts) {
-      if (l === 'zh') await speak(t, { speaker: '旁白' }).catch(() => {});
+      if (l === 'zh') await speak(t, { speaker: '旁白', teacher: true }).catch(() => {});
       else if (readVi) await speakVi(t);
       else if (free) await new Promise((ok) => setTimeout(ok, Math.min(3500, t.length * 40))); // chừa thời gian đọc rồi mới bật micro
       if (me !== turn || abort.signal.aborted) return false;

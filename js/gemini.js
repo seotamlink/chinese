@@ -8,56 +8,91 @@ export class GeminiError extends Error {
   constructor(message, status, code) { super(message); this.status = status; this.code = code; }
 }
 
-function friendlyError(status, body) {
+function friendlyError(status, body, model) {
   const msg = body?.error?.message || '';
   const reason = body?.error?.status || '';
   if (status === 400 && /API key not valid|API_KEY_INVALID/i.test(msg)) return 'API key không hợp lệ. Hãy kiểm tra lại key trong Cài đặt (dán đủ, không thừa khoảng trắng).';
   if (status === 400 && /location is not supported|User location/i.test(msg)) return 'Gemini API chưa hỗ trợ khu vực của bạn từ trình duyệt này.';
   if (status === 400) return 'Yêu cầu tới Gemini bị từ chối (400). ' + (msg ? 'Chi tiết: ' + msg : '');
   if (status === 401 || status === 403) return 'Key không có quyền dùng Gemini API (403). Hãy tạo key mới tại aistudio.google.com và bật Generative Language API.';
-  if (status === 404) return `Không tìm thấy model "${getSettings().geminiModel}". Hãy chọn model khác trong Cài đặt (vd gemini-flash-latest).`;
-  if (status === 429) return 'Bạn đã dùng hết hạn mức miễn phí tạm thời của Gemini (429). Đợi khoảng 1 phút rồi thử lại, hoặc chọn model nhẹ hơn (gemini-flash-lite-latest).';
+  if (status === 404) return `Không tìm thấy bản AI "${model}". Vào Cài đặt chọn Tự chọn bản tốt nhất.`;
+  if (status === 429) return 'Bạn đã dùng hết hạn mức miễn phí tạm thời của Gemini (429). Đợi khoảng 1 phút rồi thử lại.';
   if (status >= 500) return 'Máy chủ Gemini đang bận hoặc lỗi (' + status + '). Thử lại sau ít phút.';
   return `Lỗi Gemini (${status} ${reason}). ${msg}`;
 }
 
-// Model chính bận, hết lượt hoặc không còn → tự thử lại một lần bằng model nhẹ.
+// ---------- Chọn bản AI ----------
+// Tự chọn: dùng bản giỏi nhất mà key được phép, hết lượt hoặc bận thì xuống bản kế. Bản nhẹ luôn là phương án cuối.
+export const AUTO = 'auto';
 export const LITE = 'gemini-flash-lite-latest';
+const TOP = 'gemini-4-carbon', GOOD = 'gemini-3.8-flash'; // TOP chỉ chạy với key đã bật thanh toán
+const REST = 'ttkk:ai-nghi';
+const restMap = () => { try { return JSON.parse(localStorage.getItem(REST)) || {}; } catch { return {}; } };
+export const resting = (m) => (restMap()[m] || 0) > Date.now();
+export function rest(m, ms) { try { localStorage.setItem(REST, JSON.stringify({ ...restMap(), [m]: Date.now() + ms })); } catch { /* lần sau thử lại */ } }
+export const wakeAll = () => { try { localStorage.removeItem(REST); } catch { /* bỏ qua */ } };
+// Nghỉ bao lâu trước khi gọi lại bản này. 0 = lỗi không phải do bản AI
+export const restAfter = (e) => (e.status === 404 ? 864e5 : e.status === 429 ? (e.daily ? 36e5 * 3 : 6e4) : e.status >= 500 ? 12e4 : 0);
+
+export function modelPlan({ model, live = false } = {}) {
+  const cur = (model || getSettings().geminiModel || AUTO).trim().replace(/^models\//, '');
+  const list = cur === AUTO || cur === 'gemini-flash-latest' ? (live ? [GOOD, LITE] : [TOP, GOOD, LITE]) : [cur, LITE];
+  return [...new Set(list)];
+}
 export async function generate(opts = {}) {
-  try { return await generateOnce(opts); } catch (e) {
-    const cur = (opts.model || getSettings().geminiModel || '').replace(/^models\//, '');
-    if (opts.model || cur === LITE || e.code === 'DAILY_LIMIT' || !(e.status === 429 || e.status === 404 || e.status >= 500)) throw e;
-    return generateOnce({ ...opts, model: LITE });
+  if (opts.model && opts.model !== AUTO) return generateOnce(opts);
+  const plan = modelPlan(opts);
+  for (let n = 0; ; n++) {
+    const m = plan[n], end = n === plan.length - 1;
+    if (!end && resting(m)) continue;
+    try { return await generateOnce({ timeout: end ? 25000 : opts.live ? 14000 : 40000, ...opts, model: m }); } catch (e) {
+      if (end || e.name === 'AbortError' || e.code === 'DAILY_LIMIT') throw e;
+      const ms = restAfter(e);
+      if (!ms && e.code !== 'BAD_JSON' && e.code !== 'EMPTY') throw e;
+      if (ms) rest(m, ms);
+      if (opts.signal?.aborted) throw e;
+    }
   }
 }
 
-// Cần trả lời nhanh (nói chuyện): model nhẹ trước, lỗi thì mới dùng model trong Cài đặt
+// Nói chuyện trực tiếp: ưu tiên trả lời nhanh, lỗi thoáng qua thì đợi chút rồi thử lại
 export async function generateFast(opts = {}) {
-  const cur = (getSettings().geminiModel || '').replace(/^models\//, '');
-  const plan = [LITE, ...(cur && cur !== LITE ? [cur] : []), LITE]; // hay gặp 503 thoáng qua nên thử lại vài lần
   for (let n = 0; ; n++) {
-    try { return await generateOnce({ timeout: 15000, ...opts, model: plan[n] }); } catch (e) {
-      const again = e.code === 'BAD_JSON' || e.status === 429 || e.status === 404 || e.status >= 500;
-      if (n >= plan.length - 1 || e.name === 'AbortError' || e.code === 'DAILY_LIMIT' || !again) throw e;
-      if (n) await new Promise((r) => setTimeout(r, 1500));
+    try { return await generate({ ...opts, live: true }); } catch (e) {
+      const again = e.code === 'BAD_JSON' || e.status === 429 || e.status >= 500;
+      if (n >= 2 || e.name === 'AbortError' || e.code === 'DAILY_LIMIT' || !again) throw e;
+      await new Promise((r) => setTimeout(r, 1500));
       if (opts.signal?.aborted) throw e;
     }
   }
 }
 
 // contents: [{role:'user'|'model', parts:[{text}]}]
-async function generateOnce({ system, contents, prompt, json = true, temperature = 0.7, maxTokens = 8192, signal, key, model, timeout = 25000 } = {}) {
-  const s = getSettings();
-  const apiKey = (key ?? s.geminiKey ?? '').trim();
-  const useShared = !apiKey && !!SHARED_AI_URL;
-  if (!apiKey && !useShared) throw new GeminiError('Chưa có API key Gemini. Vào Cài đặt để dán key miễn phí.', 0, 'NO_KEY');
-  const m = (model || s.geminiModel || 'gemini-flash-latest').trim().replace(/^models\//, '');
+async function generateOnce({ system, contents, prompt, json = true, temperature = 0.7, maxTokens = 8192, signal, key, model = LITE, timeout = 25000, live = false } = {}) {
+  const m = model.trim().replace(/^models\//, '');
   const body = {
     contents: contents || [{ role: 'user', parts: [{ text: prompt }] }],
     generationConfig: { temperature, maxOutputTokens: maxTokens },
   };
   if (json) body.generationConfig.responseMimeType = 'application/json';
+  if (live && m === GOOD) body.generationConfig.thinkingConfig = { thinkingLevel: 'low' }; // nghĩ ít để đáp nhanh
   if (system) body.systemInstruction = { parts: [{ text: system }] };
+  const data = await callModel(m, body, { signal, key, timeout });
+  const cand = data?.candidates?.[0];
+  if (!cand) {
+    const block = data?.promptFeedback?.blockReason;
+    throw new GeminiError(block ? 'Gemini từ chối trả lời nội dung này (' + block + ').' : 'Gemini không trả về kết quả.', 200, 'EMPTY');
+  }
+  const text = (cand.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || '').join('').trim();
+  if (!text) throw new GeminiError(cand.finishReason === 'MAX_TOKENS' ? 'Câu trả lời của AI bị cắt do quá dài. Thử lại.' : 'AI trả về rỗng. Thử lại.', 200, 'EMPTY');
+  return json ? parseJSONLoose(text) : text;
+}
+
+// Gửi một yêu cầu tới Google (thẳng bằng key riêng, hoặc qua máy chủ của web), trả nguyên dữ liệu
+export async function callModel(m, body, { signal, key, timeout = 25000 } = {}) {
+  const apiKey = (key ?? getSettings().geminiKey ?? '').trim();
+  const useShared = !apiKey && !!SHARED_AI_URL;
+  if (!apiKey && !useShared) throw new GeminiError('Chưa có API key Gemini. Vào Cài đặt để dán key miễn phí.', 0, 'NO_KEY');
   // Quá giờ thì bỏ, báo như máy chủ bận để chuyển sang model khác
   const ac = new AbortController();
   let late = false;
@@ -89,20 +124,14 @@ async function generateOnce({ system, contents, prompt, json = true, temperature
   }
   try { data = await res.json(); } catch (e) { if (late) throw tooLate(); if (signal?.aborted) throw e; } finally { tidy(); }
   if (!res.ok) {
+    const fail = (e) => { e.daily = (data?.error?.details || []).some((d) => (d.violations || []).some((v) => /PerDay/i.test(v.quotaId || ''))); return e; };
     if (useShared && data?.error?.status === 'DAILY_LIMIT') throw new GeminiError(data.error.message, 429, 'DAILY_LIMIT');
-    if (useShared && res.status === 429) throw new GeminiError('Key AI đã hết lượt miễn phí tạm thời. Đợi khoảng 1 phút rồi thử lại.', 429);
+    if (useShared && res.status === 429) throw fail(new GeminiError('Key AI đã hết lượt miễn phí tạm thời. Đợi khoảng 1 phút rồi thử lại.', 429));
     if (useShared && (res.status === 400 || res.status === 403) && /API key/i.test(data?.error?.message || '')) throw new GeminiError('Key AI trên máy chủ không đúng. Kiểm tra lại GEMINI_API_KEY trong Cloudflare, hoặc dán key riêng trong Cài đặt để dùng tạm.', res.status);
-    throw new GeminiError(friendlyError(res.status, data), res.status);
+    throw fail(new GeminiError(friendlyError(res.status, data, m), res.status));
   }
-  const cand = data?.candidates?.[0];
-  if (!cand) {
-    const block = data?.promptFeedback?.blockReason;
-    throw new GeminiError(block ? 'Gemini từ chối trả lời nội dung này (' + block + ').' : 'Gemini không trả về kết quả.', 200, 'EMPTY');
-  }
-  const text = (cand.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || '').join('').trim();
-  if (!text) throw new GeminiError(cand.finishReason === 'MAX_TOKENS' ? 'Câu trả lời của AI bị cắt do quá dài. Thử lại.' : 'AI trả về rỗng. Thử lại.', 200, 'EMPTY');
-  if (!json) return text;
-  return parseJSONLoose(text);
+  if (!data) throw new GeminiError('AI trả lời chưa đủ. Thử lại.', 502);
+  return data;
 }
 
 export function parseJSONLoose(text) {
@@ -115,9 +144,16 @@ export function parseJSONLoose(text) {
   throw new GeminiError('AI trả về dữ liệu không đúng định dạng. Hãy thử lại.', 200, 'BAD_JSON');
 }
 
-export async function testKey(key, model) {
-  const r = await generate({ key, model, prompt: 'Trả về JSON {"ok": true, "zh": "你好"}', temperature: 0, maxTokens: 2048 });
-  return r;
+// Thử lần lượt từ bản giỏi nhất, trả về tên bản chạy được đầu tiên
+export async function testKey(key) {
+  wakeAll();
+  let last = null;
+  for (const m of modelPlan()) {
+    try { await generateOnce({ key, model: m, live: true, timeout: 20000, prompt: 'Trả về JSON {"ok": true, "zh": "你好"}', temperature: 0, maxTokens: 2048 }); return m; } catch (err) {
+      last = err; const ms = restAfter(err); if (!ms && err.status !== 200) throw err; if (ms) rest(m, ms);
+    }
+  }
+  throw last;
 }
 
 // ---------- Prompt dựng sẵn ----------

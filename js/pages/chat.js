@@ -143,7 +143,7 @@ function chat(root, topic, ctx, back) {
       // AI bận thì đợi chút rồi thử lại; AI quên hỏi tiếp thì nhắc lại một lần
       const ask = async (extra = '') => {
         for (let n = 0; ; n++) {
-          try { return await generate({ system: sys, prompt: prompt + extra, temperature: 0.5 }); } catch (e) {
+          try { return await generate({ system: sys, prompt: prompt + extra, temperature: 0.5, live: true }); } catch (e) {
             if (n >= 2 || !(e.status >= 500 || e.status === 429 || e.code === 'BAD_JSON')) throw e;
             await new Promise((ok) => setTimeout(ok, 1500 * (n + 1)));
           }

@@ -3,6 +3,7 @@
 import { getSettings } from './settings.js';
 import { fetchJSON } from './data.js';
 import { dayKey } from './storage.js';
+import { googleAudio } from './google-voice.js';
 
 const synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
 export const ttsSupported = () => (typeof Audio !== 'undefined') || (!!synth && typeof SpeechSynthesisUtterance !== 'undefined');
@@ -98,14 +99,21 @@ async function playNeural(text, { speaker, rate, token, voice: only } = {}) {
   const voice = pickNeuralVoice(text, speaker, only);
   const objUrl = await fetchNeuralAudioUrl(text, voice);
   if (myToken !== currentToken) return false;
+  return playUrl(objUrl, { rate, token: myToken });
+}
+function playUrl(objUrl, { rate, token: myToken }) {
   return new Promise((resolve, reject) => {
     const a = new Audio(objUrl);
     clip = a;
     a.playbackRate = Math.max(0.5, Math.min(1.6, rate ?? (Number(getSettings().rate) || 0.9)));
     let done = false;
+    // Loa bận hay âm thanh kẹt thì cũng phải đi tiếp
+    let guard = setTimeout(() => finish(myToken === currentToken), 15000);
+    a.onloadedmetadata = () => { if (Number.isFinite(a.duration)) { clearTimeout(guard); guard = setTimeout(() => finish(myToken === currentToken), 2500 + (a.duration * 1000) / a.playbackRate); } };
     const finish = (ok) => {
       if (done) return;
       done = true;
+      clearTimeout(guard);
       if (clip === a) clip = null;
       resolve(ok);
     };
@@ -233,13 +241,20 @@ export async function sayHuman(text, { slow = false, speaker = '女' } = {}) {
 }
 
 // Đọc một câu. Ưu tiên giọng AI Neural tự nhiên (edge-tts); dự phòng giọng trình duyệt.
-export async function speak(text, { speaker, rate, token, voice: only } = {}) {
+// teacher: lời thầy AI, ưu tiên giọng Google chọn trong Cài đặt.
+export async function speak(text, { speaker, rate, token, voice: only, teacher } = {}) {
   const clean = cleanTtsText(text);
   if (!clean) return false;
   const myToken = token ?? currentToken;
   const s = getSettings();
   const forceNeural = typeof only === 'string' && only.startsWith('zh-');
   const forceOsVoice = only && typeof only === 'object';
+
+  if (teacher) {
+    const url = await googleAudio(clean, typeof teacher === 'string' ? teacher : undefined).catch(() => null);
+    if (myToken !== currentToken) return false;
+    if (url) { try { return await playUrl(url, { rate, token: myToken }); } catch { if (myToken !== currentToken) return false; } }
+  }
 
   if (!forceOsVoice && (forceNeural || s.useNeuralTts !== false)) {
     const ok = await detectNeuralTts();
