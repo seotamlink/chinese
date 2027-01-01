@@ -78,7 +78,8 @@
           "title_vi": "Đề thi thử HSK 3 – Đề 3"
         }
       ],
-      "sentences": "sentences/hsk3.json"
+      "sentences": "sentences/hsk3.json",
+      "lessons": "lessons/hsk3.json"
     },
     {
       "level": 4,

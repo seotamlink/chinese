@@ -17,7 +17,7 @@ export function nextToneDay(p = getProgress()) {
 }
 
 // Bài học soạn sẵn: số bài của mỗi cấp, mỗi bài 3 phần, mỗi buổi học một phần
-export const LESSONS = { 1: 15, 2: 15 };
+export const LESSONS = { 1: 15, 2: 15, 3: 18 };
 export const LESSON_PARTS = ['Ngữ pháp', 'Hội thoại', 'Bài tập'];
 export const lessonKey = (level, id) => `${level}-${id}`;
 export function nextLesson(level, p = getProgress()) {

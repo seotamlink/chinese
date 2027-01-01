@@ -11,7 +11,7 @@ import { levelName, dataProblem } from './common.js';
 
 const HAN = /[㐀-鿿]/;
 const core = (s) => [...String(s || '')].filter((c) => HAN.test(c)).join('');
-const MALE = new Set(['阿南', '李先生', '老板']), OTHER = new Set(['小雪', '店员']);
+const MALE = new Set(['阿南', '李先生', '老板', '李经理', '司机']), OTHER = new Set(['小雪', '店员']);
 const say = (t, o = {}) => { stopSpeaking(); return speak(t, o).catch((e) => toast(e.message, 'err')); };
 const isWord = (t) => t.length > 1;
 

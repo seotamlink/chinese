@@ -1,13 +1,17 @@
 # Tạo data/lessons/hsk*.json từ hsk1.py, hsk2.py: tra pinyin, nghĩa từng từ và báo từ lạ.
 import json, pathlib, re, sys, unicodedata
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-import hsk1, hsk2
+import hsk1, hsk2, hsk3
 R = pathlib.Path(__file__).resolve().parents[2]
+# Nghĩa dùng trong bài HSK 3, rõ hơn nghĩa vắn tắt trong danh sách từ
+FIX = {'把':'(đưa đồ vật lên trước động từ)','被':'bị','关':'đóng, tắt','牛':'con bò','米':'mét; gạo','总':'luôn, tổng','极':'cực kỳ','差':'thiếu, kém','角':'hào (1/10 tệ)','照':'chụp, soi','老':'già, cũ','行':'được, ổn','干':'làm','可':'nhưng','节':'tiết, ngày lễ','子':'(hậu tố)','员':'nhân viên (hậu tố)','加':'thêm, cộng','起':'dậy, lên','电':'điện, pin','刮':'(gió) thổi','做客':'đến chơi nhà','办':'làm, giải quyết','为':'vì, cho','饱':'no','最后':'cuối cùng','句':'câu','花园':'vườn hoa'}
 D, V = {}, {}
 def load(lv, L):
     # Bài học lấy từ theo thứ tự trong data/vocab. HSK 1 chia đều 20 từ, từ HSK 2 theo danh sách words của từng bài.
     f = R/f'data/vocab/hsk{lv}.json'; d = json.loads(f.read_text())
     if 'words' in L[0]:
+        if lv == 3:
+            for w in d['words']: w['meaning_vi'] = FIX.get(w['hanzi'], w['meaning_vi'])
         by = {w['hanzi']: w for w in d['words']}
         order = [(l, h) for l in L for h in l['words'].split()]
         assert sorted(h for _, h in order) == sorted(by), 'thiếu, thừa hoặc trùng từ'
@@ -18,8 +22,8 @@ def load(lv, L):
     for w in d['words']: pass
     for k, ws in enumerate(V[lv], 1):
         for w in ws: D.setdefault(w['hanzi'], (w['pinyin'], w['meaning_vi'], lv*100+k))
-for lv, m in ((1, hsk1), (2, hsk2)): load(lv, m.L)
-X = {'小月':('Xiǎoyuè','tên riêng'),'小明':('Xiǎomíng','tên riêng'),'小南':('Xiǎonán','tên riêng'),'阿南':('Ānán','A Nam, tên riêng'),'小雪':('Xiǎoxuě','tên riêng'),'小白':('Xiǎobái','tên riêng'),'小黑':('Xiǎohēi','tên riêng'),'王':('Wáng','họ Vương'),'李':('Lǐ','họ Lý'),'北京':('Běijīng','Bắc Kinh'),
+for lv, m in ((1, hsk1), (2, hsk2), (3, hsk3)): load(lv, m.L)
+X = {'杯':('bēi','cốc, ly'),'客气':('kèqi','khách sáo'),'生':('shēng','sinh, nảy ra'),'气':('qì','hơi, sự giận'),'找到':('zhǎodào','tìm thấy'),'红':('hóng','đỏ'),'话':('huà','lời nói'),'钟':('zhōng','giờ, tiếng đồng hồ'),'加油':('jiāyóu','cố lên'),'第二':('dì-èr','thứ hai'),'成功':('chénggōng','thành công'),'道理':('dàolǐ','lý lẽ'),'敢':('gǎn','dám'),'量词':('liàngcí','lượng từ'),'小月':('Xiǎoyuè','tên riêng'),'小明':('Xiǎomíng','tên riêng'),'小南':('Xiǎonán','tên riêng'),'阿南':('Ānán','A Nam, tên riêng'),'小雪':('Xiǎoxuě','tên riêng'),'小白':('Xiǎobái','tên riêng'),'小黑':('Xiǎohēi','tên riêng'),'王':('Wáng','họ Vương'),'李':('Lǐ','họ Lý'),'北京':('Běijīng','Bắc Kinh'),
  '越南':('Yuènán','Việt Nam'),'您好':('nín hǎo','xin chào (kính trọng)'),'吃饭':('chī fàn','ăn cơm'),'家里':('jiāli','trong nhà'),'没':('méi','không, chưa'),'A':('A',''),'B':('B',''),'老板':('lǎobǎn','ông chủ'),'店员':('diànyuán','người bán hàng'),
  '前边':('qiánbian','phía trước'),'后边':('hòubian','phía sau'),'里边':('lǐbian','bên trong'),'下边':('xiàbian','bên dưới'),'上边':('shàngbian','bên trên'),'阮':('Ruǎn','họ Nguyễn'),'李明':('Lǐ Míng','tên riêng'),'怕':('pà','sợ'),'换':('huàn','đổi'),'放':('fàng','đặt, để'),'刚':('gāng','vừa mới'),'或者':('huòzhě','hoặc'),'用':('yòng','dùng, cần'),'祝':('zhù','chúc'),'地方':('dìfang','nơi, chỗ'),'对了':('duìle','à này, đúng rồi'),'天天':('tiāntiān','ngày ngày'),'听说':('tīngshuō','nghe nói'),'周六':('zhōuliù','thứ Bảy'),'才':('cái','mới (muộn)'),'不是':('bú shì','không phải là'),'学生':('xuésheng','học sinh, sinh viên')}
 D0 = {'别':('bié','đừng'),'一起':('yìqǐ','cùng nhau')}
@@ -33,8 +37,8 @@ def info(t, k):
     if len(t) == 2 and t[0] == t[1] and t[0] in D: return [t, D[t[0]][0] + ''.join(c for c in unicodedata.normalize('NFD', D[t[0]][0]) if not unicodedata.combining(c)), f'{D[t[0]][1].split(";")[0].split(",")[0]} thử một chút']
     if t in D0: return [t, *D0[t]]
     if re.fullmatch('[零一二三四五六七八九十百千]+', t):
-        p = ('' if '十' in t and '百' not in t else ' ').join(D[c][0] for c in t).replace('yī bǎi', 'yì bǎi')
-        if '十' not in t and '百' not in t: v = 'năm ' + ''.join(str(NUM[c]) for c in t)
+        p = ('' if '十' in t and '百' not in t else ' ').join(D[c][0] for c in t).replace('yī bǎi', 'yì bǎi').replace('yī qiān', 'yì qiān')
+        if not re.search('[十百千]', t): v = 'năm ' + ''.join(str(NUM[c]) for c in t)
         else:
             n = cur = 0
             for c in t:
@@ -47,15 +51,15 @@ def info(t, k):
     m = re.fullmatch('(十?[一二三四五六七八九]|十[一二]?)月', t)
     if m: return [t, ' '.join(D[c][0] for c in m[1]).replace(' ', '') + 'yuè', f"tháng {info(m[1],999)[2] if len(m[1])>1 or m[1]=='十' else NUM[m[1]]}"]
     bad.add(t); return [t, '?', '?']
-P = set('。，！？、：“”…（）—')
-PY = {'。':'.','，':',','！':'!','？':'?','、':',','：':':','“':' “','”':'”','…':'…','（':' (','）':')'}
+P = set('。，！？、：“”…（）—') | {'……'}
+PY = {'。':'.','，':',','！':'!','？':'?','、':',','：':':','“':' “','”':'”','…':'…','……':'…','（':' (','）':')'}
 def sent(s, k, vi=None):
     T = [[t] if t in P else ['__'] if t == '__' else info(t, k) for t in s.split()]
     for a, b in zip(T, T[1:]):
         if a[0] in ('不', '一') and len(b) > 1:
             m = re.search('[āēīōūǖáéíóúǘǎěǐǒǔǚàèìòùǜ]', b[1].split()[0]); four = (m and m[0] in 'àèìòùǜ') or b[0] == '个'
             if a[0] == '不': a[1] = 'bú' if four else 'bù'
-            elif b[0] not in ('月', '号', '点', '年', '岁', '班'): a[1] = 'yí' if four else 'yì'
+            elif b[0] not in ('月', '号', '点', '班'): a[1] = 'yí' if four else 'yì'
     py = ''
     for t in T: py += PY[t[0]] if t[0] in P else ' ' + (t[1] if len(t) > 1 else '__')
     py = py.replace('“ ', '“').replace('( ', '(')
@@ -64,7 +68,7 @@ def sent(s, k, vi=None):
     r = {'zh': ''.join(t[0] for t in T), 'py': py, 't': T}
     if vi: r['vi'] = vi
     return r
-for lv, m in ((1, hsk1), (2, hsk2)):
+for lv, m in ((1, hsk1), (2, hsk2), (3, hsk3)):
   L, bad, late = m.L, set(), {}
   out = []
   for n, l in enumerate(L, 1):
