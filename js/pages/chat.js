@@ -46,10 +46,15 @@ function chat(root, topic, ctx, back) {
   let userTurns = 0;
   const maxTurns = topic.max_turns || 10;
   const log = h('div', { class: 'chat-log', 'aria-live': 'polite' });
-  const input = h('textarea', { class: 'textarea zh', rows: 1, placeholder: 'Nói hoặc gõ tiếng Trung…', lang: 'zh-CN', 'aria-label': 'Câu trả lời của bạn' });
+  const input = h('textarea', { class: 'textarea zh', rows: 1, placeholder: 'Nói hoặc gõ chữ Hán, pinyin…', lang: 'zh-CN', 'aria-label': 'Câu trả lời của bạn' });
   const micBtn = h('button', { class: 'btn round rec', title: 'Nói', 'aria-label': 'Bấm để nói' }, icon('mic'));
   const sendBtn = h('button', { class: 'btn round primary', 'aria-label': 'Gửi' }, icon('send'));
-  const box = h('div', { class: 'card chat-box' }, log, h('div', { class: 'chat-input' }, micBtn, input, sendBtn));
+  const hintBtn = h('button', { class: 'btn sm ghost', type: 'button', disabled: !hasKey(), onclick: () => showHints() }, 'Gợi ý trả lời');
+  const undoBtn = h('button', { class: 'btn sm ghost', type: 'button', hidden: true, onclick: () => undo() }, 'Sửa câu vừa nói');
+  const hintBox = h('div', { class: 'chat-hints' });
+  const box = h('div', { class: 'card chat-box' }, log, h('div', { class: 'chat-tools' }, h('div', { class: 'row' }, hintBtn, undoBtn), hintBox), h('div', { class: 'chat-input' }, micBtn, input, sendBtn));
+  const fit = () => { input.style.height = '44px'; input.style.height = `${Math.min(140, input.scrollHeight + 2)}px`; };
+  const setInput = (t) => { input.value = t; fit(); };
   if (!hasKey()) { input.disabled = true; sendBtn.disabled = true; micBtn.disabled = true; }
   const fbBox = h('div');
   const side = h('aside', { class: 'card stack' },
@@ -58,10 +63,10 @@ function chat(root, topic, ctx, back) {
     topic.ai_role_vi ? h('div', { class: 'small' }, h('strong', null, 'AI đóng vai: '), topic.ai_role_vi) : null,
     h('div', null, h('div', { class: 'small muted' }, 'Mục tiêu'), h('ul', { class: 'small', style: { margin: '4px 0 0', paddingLeft: '18px' } }, (topic.goals_vi || []).map((g) => h('li', null, g)))),
     h('div', null, h('div', { class: 'small muted', style: { marginBottom: '6px' } }, 'Từ vựng gợi ý (chạm để nghe & chèn)'),
-      h('div', { class: 'vocab-chips' }, (topic.key_vocab || []).map((v) => h('button', { class: 'vchip', onclick: () => { speak(v.hanzi).catch(() => {}); input.value += v.hanzi; input.focus(); } }, h('span', { class: 'py' }, v.pinyin), h('span', { class: 'zh' }, v.hanzi), h('span', { class: 'small muted' }, v.vi))))),
-    h('div', { class: 'stack small' },
-      h('label', null, h('input', { type: 'checkbox', onchange: (e) => { showVi = e.target.checked; box.classList.toggle('hide-vi', !showVi); } }), ' Hiện dịch tiếng Việt'),
-      h('label', null, h('input', { type: 'checkbox', checked: true, onchange: (e) => { autoSpeak = e.target.checked; } }), ' AI tự đọc to')),
+      h('div', { class: 'vocab-chips' }, (topic.key_vocab || []).map((v) => h('button', { class: 'vchip', onclick: () => { speak(v.hanzi).catch(() => {}); setInput(input.value + v.hanzi); input.focus(); } }, h('span', { class: 'py' }, v.pinyin), h('span', { class: 'zh' }, v.hanzi), h('span', { class: 'small muted' }, v.vi))))),
+    h('div', { class: 'small' },
+      h('label', { style: { display: 'block' } }, h('input', { type: 'checkbox', onchange: (e) => { showVi = e.target.checked; box.classList.toggle('hide-vi', !showVi); } }), ' Hiện dịch tiếng Việt'),
+      h('label', { style: { display: 'block', marginTop: '8px' } }, h('input', { type: 'checkbox', checked: true, onchange: (e) => { autoSpeak = e.target.checked; } }), ' AI tự đọc to')),
     h('button', { class: 'btn ink', disabled: !hasKey(), onclick: () => feedback() }, '📝 Sửa lỗi cho tôi'),
     fbBox);
   box.classList.add('hide-vi');
@@ -76,18 +81,49 @@ function chat(root, topic, ctx, back) {
       h('div', { class: 'bubble' }, d.pinyin ? h('span', { class: 'py' }, d.pinyin) : null, h('div', { class: 'zh', lang: 'zh-CN' }, d.zh), d.vi ? h('span', { class: 'vi' }, d.vi) : null));
     log.append(el); log.scrollTop = log.scrollHeight;
     if (autoSpeak) speak(d.zh, { speaker: '女' }).catch(() => {});
+    return el;
   }
   function userMsg(text) {
     const corr = h('div');
     const el = h('div', { class: 'msg me' }, h('div', { class: 'who' }, 'Bạn'), h('div', { class: 'bubble' }, h('div', { class: 'zh', lang: 'zh-CN' }, text)), corr);
     log.append(el); log.scrollTop = log.scrollHeight;
-    return corr;
+    return { el, corr };
   }
+  const S = (x) => (typeof x === 'string' && x !== 'null' ? x.trim() : '');
+  const cleanHints = (x) => (Array.isArray(x) ? x : []).map((q) => ({ zh: S(q?.zh), pinyin: S(q?.pinyin), vi: S(q?.vi) })).filter((q) => q.zh).slice(0, 2);
+  const script = (list) => list.map((m) => (m.role === 'user' ? `Học viên: ${m.data}` : `Bạn (vai đóng): ${m.data.zh}`)).join('\n');
   const typing = () => { const t = h('div', { class: 'msg ai' }, h('div', { class: 'bubble' }, h('span', { class: 'typing' }, h('i'), h('i'), h('i')))); log.append(t); log.scrollTop = log.scrollHeight; return t; };
 
   // câu mở đầu
-  history.push({ role: 'model', data: { zh: topic.starter.zh, pinyin: topic.starter.pinyin, vi: topic.starter.vi, correction_vi: null } });
+  history.push({ role: 'model', data: { zh: topic.starter.zh, pinyin: topic.starter.pinyin, vi: topic.starter.vi, hints: [] } });
   aiMsg(topic.starter);
+
+  // Gợi ý: có sẵn theo câu hỏi cuối, câu mở đầu thì hỏi AI lúc bấm
+  let last = null;
+  async function showHints() {
+    if (hintBox.firstChild) { clear(hintBox); return; }
+    const q = history[history.length - 1];
+    if (busy || q.role !== 'model') return;
+    if (!q.data.hints.length) {
+      hintBtn.disabled = true;
+      try {
+        const r = await generate({ prompt: `Học viên Việt Nam trình độ HSK ${topic.level} đang luyện nói. Tình huống: ${topic.scenario_vi}\n${script(history)}\n\nViết 2 câu trả lời mẫu ngắn, khác ý nhau, chỉ dùng từ HSK ${topic.level} trở xuống, để học viên đáp câu cuối. Trả về JSON {"hints": [{"zh": "", "pinyin": "", "vi": ""}]}`, temperature: 0.4, maxTokens: 2048 });
+        q.data.hints = cleanHints(r.hints);
+      } catch (e) { toast(e.message, 'err'); }
+      hintBtn.disabled = false;
+      if (q !== history[history.length - 1] || !q.data.hints.length) return;
+    }
+    clear(hintBox).append(...q.data.hints.map((x) => h('button', { class: 'vchip', type: 'button', onclick: () => { speak(x.zh, { speaker: '男' }).catch(() => {}); setInput(x.zh); input.focus(); } }, h('span', { class: 'py' }, x.pinyin), h('span', { class: 'zh' }, x.zh), h('span', { class: 'small muted' }, x.vi))));
+    log.scrollTop = log.scrollHeight;
+  }
+  // Máy nghe nhầm hoặc nói lỡ: gỡ lượt cuối, đưa câu về ô nhập để sửa
+  function undo() {
+    if (!last || busy) return;
+    stopSpeaking();
+    last.els.forEach((x) => x.remove());
+    history.splice(last.at); userTurns--;
+    setInput(last.text); last = null; undoBtn.hidden = true; clear(hintBox); input.focus();
+  }
 
   async function send() {
     const text = input.value.trim();
@@ -95,28 +131,33 @@ function chat(root, topic, ctx, back) {
     if (!hasKey()) { toast('Cần API key Gemini – vào Cài đặt.', 'err'); return; }
     stopSpeaking();
     busy = true; sendBtn.disabled = true;
-    input.value = '';
-    const corrBox = userMsg(text);
+    setInput(''); clear(hintBox); undoBtn.hidden = true;
+    const at = history.length, { el: mine, corr: corrBox } = userMsg(text);
     history.push({ role: 'user', data: text });
     userTurns++;
     const t = typing();
     try {
-      // Gemini yêu cầu lượt đầu là user → thêm lượt mở đầu giả
-      const contents = [{ role: 'user', parts: [{ text: '（开始对话）' }] }, ...history.map((m) => ({ role: m.role, parts: [{ text: m.role === 'model' ? JSON.stringify(m.data) : m.data }] }))];
-      const sys = chatSystemPrompt(topic, levelName(ctx, topic.level)) + (userTurns >= maxTurns ? '\nCuộc hội thoại sắp kết thúc: hãy chào tạm biệt tự nhiên.' : '');
-      const r = await generate({ system: sys, contents, temperature: 0.8 });
+      const asked = history[at - 1].data.zh;
+      const prompt = `Hội thoại đến giờ:\n${script(history.slice(0, at))}\n\nCâu vừa hỏi: ${asked}\nHọc viên vừa đáp: ${text}\n\nXét câu đáp rồi trả JSON.`;
+      const sys = chatSystemPrompt(topic, levelName(ctx, topic.level)) + (userTurns >= maxTurns ? '\nĐây là lượt cuối: trong zh hãy chào tạm biệt tự nhiên, không hỏi thêm.' : '');
+      const r = await generate({ system: sys, prompt, temperature: 0.5 });
       t.remove();
-      const d = { zh: String(r.zh || '').trim() || '……', pinyin: r.pinyin || '', vi: r.vi || '', correction_vi: r.correction_vi || null };
-      if (d.correction_vi && d.correction_vi !== 'null') corrBox.append(h('div', { class: 'correction' }, '✏️ ', d.correction_vi));
+      const d = { zh: S(r?.zh), pinyin: S(r?.pinyin), vi: S(r?.vi), hints: cleanHints(r?.hints) };
+      if (!d.zh) throw new Error('AI trả lời chưa đủ. Bấm gửi lại nhé.');
+      const better = S(r.better_zh), bare = (x) => x.replace(/[^㐀-鿿]/g, '');
+      if (r.status !== 'ok' && better && bare(better) !== bare(text)) corrBox.append(h('div', { class: 'correction' },
+        h('div', { class: 'small muted' }, r.status === 'unclear' ? 'Câu này chưa khớp câu hỏi. Có thể nói:' : 'Nên nói:'),
+        h('div', { class: 'row', style: { gap: '4px' } }, h('strong', { class: 'zh' }, better), h('button', { class: 'btn ghost sm', type: 'button', style: { minHeight: '24px', padding: '0 6px' }, 'aria-label': 'Nghe câu đúng', onclick: () => speak(better, { speaker: '女' }).catch(() => {}) }, icon('speaker'))),
+        S(r.better_pinyin) ? h('div', { class: 'small' }, S(r.better_pinyin)) : null, S(r.why_vi) ? h('div', { class: 'small' }, S(r.why_vi)) : null));
       history.push({ role: 'model', data: d });
-      aiMsg(d);
+      last = { at, text, els: [mine, aiMsg(d)] }; undoBtn.hidden = userTurns >= maxTurns;
       if (userTurns === maxTurns) log.append(h('div', { class: 'small muted', style: { textAlign: 'center' } }, `Bạn đã nói ${maxTurns} lượt 🎉 Bấm "Sửa lỗi cho tôi" để nhận nhận xét tổng kết.`));
       updateProgress((p) => { p.chat.messages++; if (userTurns === 1) p.chat.sessions++; });
     } catch (e) {
       t.remove();
-      history.pop(); userTurns--;
-      log.append(h('div', null, notice('err', '⚠️', e.message)));
-      input.value = text;
+      history.length = at; userTurns--; mine.remove();
+      toast(e.message, 'err');
+      setInput(text);
     }
     busy = false; sendBtn.disabled = false;
     log.scrollTop = log.scrollHeight;
@@ -138,6 +179,7 @@ function chat(root, topic, ctx, back) {
   }
 
   sendBtn.addEventListener('click', send);
+  input.addEventListener('input', fit);
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
   micBtn.addEventListener('click', async () => {
     if (!recognitionSupported()) { toast(SR_UNSUPPORTED_MSG, 'err'); return; }
@@ -145,10 +187,10 @@ function chat(root, topic, ctx, back) {
     stopSpeaking();
     micBtn.classList.add('on');
     const base = input.value;
-    rec = startRecognition({ onInterim: (t) => { input.value = base + t; } });
+    rec = startRecognition({ onInterim: (t) => { setInput(base + t); } });
     try {
       const t = await rec.promise;
-      input.value = base + t;
+      setInput(base + t);
       if (t) send();
     } catch (e) { toast(e.message, 'err'); }
     rec = null; micBtn.classList.remove('on');

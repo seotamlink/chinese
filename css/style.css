@@ -477,7 +477,10 @@ label.field > span { display: block; font-weight: 600; font-size: .9rem; margin-
 .msg .who { font-size: .75rem; color: var(--ink-3); display: flex; gap: 8px; align-items: center; }
 .correction { font-size: .86rem; padding: 8px 12px; border-radius: 12px; background: var(--gold-soft); max-width: 100%; }
 .chat-input { border-top: 1px solid var(--line); padding: 12px; display: flex; gap: 8px; align-items: flex-end; background: var(--card); }
-.chat-input .textarea { min-height: 44px; height: 44px; max-height: 140px; border-radius: 22px; padding: 10px 16px; }
+.chat-tools { padding: 6px 12px 0; }
+.chat-hints { display: flex; flex-wrap: wrap; gap: 8px; }
+.chat-hints:not(:empty) { padding: 8px 0 4px; }
+.chat-input .textarea { resize: none; overflow-y: hidden; min-height: 44px; height: 44px; max-height: 140px; border-radius: 22px; padding: 10px 16px; }
 .vocab-chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .vchip { padding: 4px 10px; border-radius: 10px; background: var(--paper-2); border: 1px solid var(--line); cursor: pointer; font-size: .88rem; display: inline-flex; flex-direction: column; line-height: 1.2; text-align: left; }
 .vchip .zh { font-size: 1.02rem; }
