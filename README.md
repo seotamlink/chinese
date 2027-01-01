@@ -97,3 +97,7 @@ Mỗi cấp 15 bài tự soạn trong `tools/lessons/hsk1.py` và `hsk2.py`, g�
 `functions/api/progress.js` lưu tiến độ vào Cloudflare KV (gắn tên `PROGRESS`). Chỉ ai qua được lớp khóa (IP trong `ALLOWED_IPS` hoặc đúng `SITE_PASSWORD`) mới đọc và ghi được. Không có KV thì web vẫn chạy, tiến độ nằm trong trình duyệt. API key không bao giờ được gửi lên.
 
 Đặt biến bí mật `GEMINI_API_KEY` trên Cloudflare thì mọi máy dùng chung key AI qua `functions/api/ai.js`, key không lộ ra trình duyệt.
+
+## Giọng AI tự nhiên (tùy chọn, trên Mac)
+
+Nhấp đúp `start_local.command` để chạy `server.py` (dùng [edge-tts](https://github.com/rany2/edge-tts)), rồi vào Cài đặt → Giọng AI tự nhiên → Nối với máy này. Không chạy thì web dùng giọng có sẵn của máy. Chỉ web của bạn được phép gọi máy chủ này.

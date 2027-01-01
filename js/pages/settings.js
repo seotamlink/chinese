@@ -3,7 +3,7 @@ import { h, clear, pageHead, toast, notice, confirmDialog } from '../ui.js';
 import { syncState, onSync, syncNow, listBackups, restoreBackup } from '../sync.js';
 import { getSettings, setSettings } from '../settings.js';
 import { testKey } from '../gemini.js';
-import { zhVoices, speak, ttsSupported, voiceFor, isPoor, stopSpeaking, mixPool, quality } from '../tts.js';
+import { zhVoices, speak, ttsSupported, voiceFor, isPoor, stopSpeaking, mixPool, quality, NEURAL_VOICES, detectNeuralTts } from '../tts.js';
 import { recognitionSupported, recorderSupported } from '../speech.js';
 import { exportAll, importAll, clearAll, storageAvailable } from '../storage.js';
 
@@ -63,6 +63,47 @@ export async function render(root) {
   // ---------- Giọng đọc ----------
   const voiceCard = h('div', { class: 'card' }, h('h2', null, '🔊 Giọng đọc & nhận dạng giọng nói'));
   root.append(h('div', { class: 'spacer' }), voiceCard);
+
+  // Giọng AI Neural tự nhiên (edge-tts)
+  const neuralOk = await detectNeuralTts(true);
+  const neuralBadge = h('div', { style: { marginBottom: '12px' }, 'aria-live': 'polite' });
+  const LOCAL = 'http://127.0.0.1:8000';
+  const paintNeural = (ok) => clear(neuralBadge).append(ok
+    ? notice('ok', '🎙️', 'Đang đọc bằng giọng AI tự nhiên từ máy Mac này.')
+    : h('p', { class: 'small muted', style: { margin: 0 } }, 'Đang tắt, web dùng giọng có sẵn của máy. Muốn bật: trên Mac nhấp đúp start_local.command, rồi bấm Nối với máy này. Chrome hỏi quyền truy cập mạng nội bộ thì chọn Cho phép.'));
+  paintNeural(neuralOk);
+  const nOpts = (cur, preferGender) => {
+    const sorted = [...NEURAL_VOICES].sort((a, b) => (a.gender === preferGender ? -1 : 1) - (b.gender === preferGender ? -1 : 1));
+    return sorted.map((v) => h('option', { value: v.id, selected: v.id === cur }, v.label));
+  };
+  const nf = h('select', { class: 'select', style: { width: '100%' } }, nOpts(s.neuralFemale || 'zh-CN-XiaoxiaoNeural', 'f'));
+  const nm = h('select', { class: 'select', style: { width: '100%' } }, nOpts(s.neuralMale || 'zh-CN-YunxiNeural', 'm'));
+  const nn = h('select', { class: 'select', style: { width: '100%' } }, nOpts(s.neuralNarrator || 'zh-CN-XiaoyiNeural', 'f'));
+  const ttsUrl = h('input', { class: 'input', value: s.ttsServerUrl || '', placeholder: 'http://127.0.0.1:8000', onchange: () => saveNeural(), autocomplete: 'off', spellcheck: false });
+  const saveNeural = () => setSettings({ neuralFemale: nf.value, neuralMale: nm.value, neuralNarrator: nn.value, ttsServerUrl: ttsUrl.value.trim() });
+  [nf, nm, nn].forEach((x) => x.addEventListener('change', saveNeural));
+  const testNeural = async (voiceId, text) => {
+    stopSpeaking();
+    try { await speak(text, { voice: voiceId }); } catch (e) { toast(e.message, 'err'); }
+  };
+  const nrow = (label, sel, text) => h('label', { class: 'field' }, h('span', null, label), h('div', { class: 'row', style: { flexWrap: 'nowrap' } }, sel, h('button', { class: 'btn sm', type: 'button', onclick: () => testNeural(sel.value, text) }, '▶ Thử')));
+  const connect = async () => {
+    if (!ttsUrl.value.trim() && !/^(localhost|127\.)/.test(location.hostname)) ttsUrl.value = LOCAL;
+    saveNeural();
+    const ok = await detectNeuralTts(true);
+    paintNeural(ok); toast(ok ? 'Đã nối giọng AI' : 'Chưa thấy server.py đang chạy trên máy này', ok ? 'ok' : 'err');
+  };
+  voiceCard.append(h('details', { open: neuralOk, style: { marginBottom: '16px', paddingBottom: '14px', borderBottom: '1px solid var(--line)' } },
+    h('summary', { style: { cursor: 'pointer', marginBottom: '10px' } }, h('strong', null, 'Giọng AI tự nhiên'), neuralOk ? ' · đang bật' : ' · chỉ dùng trên Mac'),
+    neuralBadge,
+    h('div', { class: 'row', style: { marginBottom: '12px' } }, h('button', { class: 'btn sm', type: 'button', onclick: connect }, 'Nối với máy này'),
+      h('label', { class: 'small' }, h('input', { type: 'checkbox', checked: s.useNeuralTts !== false, onchange: (e) => setSettings({ useNeuralTts: e.target.checked }) }), ' Ưu tiên giọng AI khi có')),
+    h('div', { class: 'grid c2' },
+      nrow('Giọng AI nữ (女)', nf, '你好，我是小月！今天我们一起练习中文吧。'),
+      nrow('Giọng AI nam (男)', nm, '你好，我是阿南，你今天忙吗？'),
+      nrow('Giọng AI dẫn (旁白)', nn, '你好，我们开始上课吧。'),
+      h('label', { class: 'field' }, h('span', null, 'Địa chỉ máy đọc'), ttsUrl))));
+
   const support = h('div', { class: 'stack', style: { marginBottom: '14px' } },
     ttsSupported() ? null : notice('err', '🔇', 'Trình duyệt không hỗ trợ đọc văn bản. Hãy dùng Chrome, Edge hoặc Safari.'),
     recognitionSupported() ? null : notice('warn', '🎙', 'Trình duyệt chưa hỗ trợ nhận dạng giọng nói tiếng Trung. Dùng Google Chrome hoặc Microsoft Edge để luyện nói (vẫn có thể gõ câu trả lời).'),

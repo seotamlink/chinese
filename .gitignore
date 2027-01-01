@@ -2,3 +2,5 @@ node_modules/
 *.whl
 test/screenshots/
 __pycache__/
+.venv
+.tts_cache/
