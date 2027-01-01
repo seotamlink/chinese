@@ -4,6 +4,7 @@ import { syncState, onSync, syncNow, listBackups, restoreBackup } from '../sync.
 import { getSettings, setSettings } from '../settings.js';
 import { testKey } from '../gemini.js';
 import { zhVoices, speak, ttsSupported, voiceFor, isPoor, stopSpeaking, mixPool, quality, NEURAL_VOICES, detectNeuralTts } from '../tts.js';
+import { neuralHelp } from '../neural-help.js';
 import { recognitionSupported, recorderSupported } from '../speech.js';
 import { exportAll, importAll, clearAll, storageAvailable } from '../storage.js';
 
@@ -70,7 +71,7 @@ export async function render(root) {
   const LOCAL = 'http://127.0.0.1:8000';
   const paintNeural = (ok) => clear(neuralBadge).append(ok
     ? notice('ok', '🎙️', 'Đang đọc bằng giọng AI tự nhiên từ máy Mac này.')
-    : h('p', { class: 'small muted', style: { margin: 0 } }, 'Đang tắt, web dùng giọng có sẵn của máy. Muốn bật: trên Mac nhấp đúp start_local.command, rồi bấm Nối với máy này. Chrome hỏi quyền truy cập mạng nội bộ thì chọn Cho phép.'));
+    : h('p', { class: 'small muted', style: { margin: 0 } }, 'Đang tắt, web dùng giọng có sẵn của máy. Muốn bật trên Mac thì bấm Nối với máy này và làm theo hướng dẫn. Chrome hỏi quyền truy cập mạng nội bộ thì chọn Cho phép.'));
   paintNeural(neuralOk);
   const nOpts = (cur, preferGender) => {
     const sorted = [...NEURAL_VOICES].sort((a, b) => (a.gender === preferGender ? -1 : 1) - (b.gender === preferGender ? -1 : 1));
@@ -90,8 +91,10 @@ export async function render(root) {
   const connect = async () => {
     if (!ttsUrl.value.trim() && !/^(localhost|127\.)/.test(location.hostname)) ttsUrl.value = LOCAL;
     saveNeural();
-    const ok = await detectNeuralTts(true);
-    paintNeural(ok); toast(ok ? 'Đã nối giọng AI' : 'Chưa thấy server.py đang chạy trên máy này', ok ? 'ok' : 'err');
+    let ok = await detectNeuralTts(true);
+    if (ok) toast('Đã nối giọng AI', 'ok'); else ok = await neuralHelp();
+    ttsUrl.value = getSettings().ttsServerUrl || '';
+    paintNeural(ok);
   };
   voiceCard.append(h('details', { open: neuralOk, style: { marginBottom: '16px', paddingBottom: '14px', borderBottom: '1px solid var(--line)' } },
     h('summary', { style: { cursor: 'pointer', marginBottom: '10px' } }, h('strong', null, 'Giọng AI tự nhiên'), neuralOk ? ' · đang bật' : ' · chỉ dùng trên Mac'),

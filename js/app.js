@@ -5,6 +5,7 @@ import { getLevels, levelKey, DATA_BASE } from './data.js';
 import { stopSpeaking } from './tts.js';
 import { startSync, onRemote } from './sync.js';
 import { findSharedAI } from './config.js';
+import { remindNeural } from './neural-help.js';
 
 const NAV = [
   { group: null, items: [
@@ -222,6 +223,7 @@ async function start() {
   syncLevelSelect();
   window.addEventListener('hashchange', route);
   route();
+  remindNeural().catch(() => { /* chỉ là lời nhắc */ });
   // Máy kia vừa học thêm: làm mới các trang tổng quan, không đụng trang đang làm bài
   onRemote(() => { syncLevelSelect(); if (/^(|today|lessons|progress)$/.test(currentPath())) route(); });
 }
