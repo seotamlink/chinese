@@ -21,7 +21,7 @@ function toBlob({ mimeType = '', data = '' }) {
 const store = async () => { try { return await caches.open(STORE); } catch { return null; } };
 
 export async function googleAudio(text, voice = getSettings().teacherVoice) {
-  if (!GOOGLE_VOICES.some(([id]) => id === voice)) return null;
+  if (!GOOGLE_VOICES.some(([id]) => id === voice)) voice = GOOGLE_VOICES[0][0];
   const key = `${voice}::${text}`;
   if (mem.has(key)) return mem.get(key);
   const url = `https://giong.local/${encodeURIComponent(key)}`, box = await store();
@@ -31,7 +31,7 @@ export async function googleAudio(text, voice = getSettings().teacherVoice) {
   for (const model of MODELS) {
     if (resting(model)) continue;
     try {
-      const d = await callModel(model, { contents: [{ role: 'user', parts: [{ text }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } } }, { timeout: 9000 });
+      const d = await callModel(model, { contents: [{ role: 'user', parts: [{ text }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } } }, { timeout: 8000 + text.length * 60 });
       const a = d?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData)?.inlineData;
       if (!a?.data) continue;
       const blob = toBlob(a);

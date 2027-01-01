@@ -8,6 +8,17 @@ import { googleAudio } from './google-voice.js';
 const synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
 export const ttsSupported = () => (typeof Audio !== 'undefined') || (!!synth && typeof SpeechSynthesisUtterance !== 'undefined');
 
+// Trên máy tính chỉ dùng giọng AI, chưa bật thì phải bật mới nghe được. Điện thoại không chạy được máy đọc nên vẫn dùng giọng của máy.
+const MOBILE = typeof navigator !== 'undefined' && (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
+export const aiOnly = () => typeof location !== 'undefined' && /^https?:$/.test(location.protocol) && !MOBILE;
+const isNatural = (v) => /natural|neural/i.test(`${v.name} ${v.voiceURI}`); // giọng AI có sẵn trong Microsoft Edge
+let askForVoice = null; // app.js gắn cửa sổ hướng dẫn vào đây
+let quietUntil = 0; // vừa đóng cửa sổ thì không hiện lại ngay
+export const onNeedVoice = (fn) => { askForVoice = fn; };
+export async function aiVoiceReady(force = false) {
+  return (await detectNeuralTts(force || !neuralReady)) || (await zhVoices()).length > 0;
+}
+
 // ---------- Giọng AI Neural (mã nguồn mở edge-tts qua server.py) ----------
 export const NEURAL_VOICES = [
   { id: 'zh-CN-XiaoxiaoNeural', label: 'Hiểu Hiểu · Nữ Bắc Kinh (tự nhiên)', gender: 'f' },
@@ -33,7 +44,7 @@ const blobCache = new Map();
 function resolveTtsBase() {
   const custom = (getSettings().ttsServerUrl || '').trim().replace(/\/+$/, '');
   if (custom) return custom;
-  return '';
+  return aiOnly() && !/^(localhost|127\.)/.test(location.hostname) ? 'http://127.0.0.1:8000' : '';
 }
 
 export async function detectNeuralTts(force = false) {
@@ -160,7 +171,7 @@ const favorite = (list, favs) => { for (const re of favs) { const v = list.find(
 export async function zhVoices() {
   const all = await loadVoices();
   const main = all.filter(isZh);
-  const list = main.length ? main : all.filter(anyZh);
+  const list = aiOnly() ? main.filter(isNatural) : main.length ? main : all.filter(anyZh);
   const good = list.filter((v) => !isPoor(v)).sort((a, b) => quality(b) - quality(a));
   return [...good, ...list.filter(isPoor)];
 }
@@ -208,7 +219,8 @@ export async function voiceFor(speaker) {
 }
 
 export async function hasZhVoice() {
-  if (getSettings().useNeuralTts !== false && await detectNeuralTts()) return true;
+  if (aiOnly()) return true; // chưa có giọng AI thì lúc đọc sẽ hiện hướng dẫn bật
+  if (await detectNeuralTts()) return true;
   return (await zhVoices()).length > 0;
 }
 
@@ -247,7 +259,7 @@ export async function speak(text, { speaker, rate, token, voice: only, teacher }
   if (!clean) return false;
   const myToken = token ?? currentToken;
   const s = getSettings();
-  const forceNeural = typeof only === 'string' && only.startsWith('zh-');
+  const strict = aiOnly();
   const forceOsVoice = only && typeof only === 'object';
 
   if (teacher) {
@@ -256,14 +268,20 @@ export async function speak(text, { speaker, rate, token, voice: only, teacher }
     if (url) { try { return await playUrl(url, { rate, token: myToken }); } catch { if (myToken !== currentToken) return false; } }
   }
 
-  if (!forceOsVoice && (forceNeural || s.useNeuralTts !== false)) {
-    const ok = await detectNeuralTts();
+  if (!forceOsVoice) {
+    let ok = await detectNeuralTts(strict && !neuralReady);
+    if (!ok && strict && !(await zhVoices()).length) {
+      if (myToken !== currentToken || !askForVoice || Date.now() < quietUntil) return false;
+      ok = await askForVoice();
+      if (!ok) { quietUntil = Date.now() + 15000; return false; }
+    }
     if (myToken !== currentToken) return false;
     if (ok) {
       try {
         return await playNeural(clean, { speaker, rate, token: myToken, voice: only });
       } catch {
         if (myToken !== currentToken) return false;
+        if (strict && !(await zhVoices()).length) { detectNeuralTts(true); throw new Error('Giọng AI chưa đọc được câu này. Thử lại nhé.'); }
       }
     }
   }
@@ -286,6 +304,16 @@ export async function speak(text, { speaker, rate, token, voice: only, teacher }
     u.onerror = (e) => end(e.error === 'interrupted' || e.error === 'canceled' ? false : true);
     try { synth.speak(u); } catch { end(false); }
   });
+}
+
+// Cả lời thầy (tiếng Việt lẫn tiếng Trung) bằng một giọng Google, mỗi lượt chỉ tốn một lần gọi.
+// Trả null khi giọng Google không dùng được để nơi gọi tự đọc cách khác.
+export async function speakTeacher(text) {
+  const token = currentToken;
+  const url = await googleAudio(String(text).replace(/\s+/g, ' ').trim()).catch(() => null);
+  if (token !== currentToken) return false;
+  if (!url) return null;
+  try { return await playUrl(url, { rate: 1, token }); } catch { return token === currentToken ? null : false; }
 }
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));

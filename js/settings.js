@@ -5,8 +5,8 @@ import { load, save } from './storage.js';
 const DEFAULTS = {
   geminiKey: '',
   geminiModel: 'auto', // tự chọn bản tốt nhất mà key cho phép
-  teacherVoice: 'Charon', // giọng thầy AI của Google; 'may' = giọng có sẵn
-  useNeuralTts: true, // ưu tiên giọng AI Neural tự nhiên (edge-tts qua server.py)
+  teacherVi: true, // thầy đọc cả phần tiếng Việt bằng giọng Google
+  teacherVoice: 'Charon', // giọng thầy AI của Google
   ttsServerUrl: '', // trống = tự dùng cùng máy chủ /api/tts; hoặc dán http://127.0.0.1:8000
   neuralFemale: 'zh-CN-XiaoxiaoNeural',
   neuralMale: 'zh-CN-YunxiNeural',

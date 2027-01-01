@@ -3,9 +3,9 @@ import { h, clear, pageHead, toast, notice, confirmDialog } from '../ui.js';
 import { syncState, onSync, syncNow, listBackups, restoreBackup } from '../sync.js';
 import { getSettings, setSettings } from '../settings.js';
 import { testKey } from '../gemini.js';
-import { zhVoices, speak, ttsSupported, voiceFor, isPoor, stopSpeaking, mixPool, quality, NEURAL_VOICES, detectNeuralTts } from '../tts.js';
+import { zhVoices, speak, ttsSupported, voiceFor, isPoor, speakTeacher, stopSpeaking, mixPool, quality, NEURAL_VOICES, aiOnly, detectNeuralTts } from '../tts.js';
 import { neuralHelp } from '../neural-help.js';
-import { googleAudio, GOOGLE_VOICES } from '../google-voice.js';
+import { GOOGLE_VOICES } from '../google-voice.js';
 import { recognitionSupported, recorderSupported } from '../speech.js';
 import { exportAll, importAll, clearAll, storageAvailable } from '../storage.js';
 
@@ -68,11 +68,13 @@ export async function render(root) {
 
   // Giọng AI Neural tự nhiên (edge-tts)
   const neuralOk = await detectNeuralTts(true);
+  const voices = await zhVoices();
+  const ownVoices = !aiOnly() || voices.length > 0; // chỉ hiện phần chọn giọng của máy khi được dùng tới
   const neuralBadge = h('div', { style: { marginBottom: '12px' }, 'aria-live': 'polite' });
-  const LOCAL = 'http://127.0.0.1:8000';
   const paintNeural = (ok) => clear(neuralBadge).append(ok
     ? notice('ok', '🎙️', 'Đang đọc bằng giọng AI tự nhiên từ máy Mac này.')
-    : h('p', { class: 'small muted', style: { margin: 0 } }, 'Đang tắt, web dùng giọng có sẵn của máy. Muốn bật trên Mac thì bấm Nối với máy này và làm theo hướng dẫn. Chrome hỏi quyền truy cập mạng nội bộ thì chọn Cho phép.'));
+    : aiOnly() && voices.length ? notice('ok', '🎙️', 'Đang đọc bằng giọng AI có sẵn của Microsoft Edge.')
+    : notice('warn', '🔇', aiOnly() ? 'Chưa bật giọng AI nên chưa nghe được. Bấm Bật giọng AI và làm theo hướng dẫn. Chrome hỏi quyền truy cập mạng nội bộ thì chọn Cho phép.' : 'Điện thoại chưa chạy được máy đọc nên đang dùng giọng của máy.'));
   paintNeural(neuralOk);
   const nOpts = (cur, preferGender) => {
     const sorted = [...NEURAL_VOICES].sort((a, b) => (a.gender === preferGender ? -1 : 1) - (b.gender === preferGender ? -1 : 1));
@@ -90,32 +92,27 @@ export async function render(root) {
   };
   const nrow = (label, sel, text) => h('label', { class: 'field' }, h('span', null, label), h('div', { class: 'row', style: { flexWrap: 'nowrap' } }, sel, h('button', { class: 'btn sm', type: 'button', onclick: () => testNeural(sel.value, text) }, '▶ Thử')));
   const connect = async () => {
-    if (!ttsUrl.value.trim() && !/^(localhost|127\.)/.test(location.hostname)) ttsUrl.value = LOCAL;
-    saveNeural();
     let ok = await detectNeuralTts(true);
     if (ok) toast('Đã nối giọng AI', 'ok'); else ok = await neuralHelp();
-    ttsUrl.value = getSettings().ttsServerUrl || '';
-    paintNeural(ok);
+    paintNeural(ok); neuralRows.hidden = !ok; neuralRows.style.display = ok ? '' : 'none';
   };
-  voiceCard.append(h('details', { open: neuralOk, style: { marginBottom: '16px', paddingBottom: '14px', borderBottom: '1px solid var(--line)' } },
-    h('summary', { style: { cursor: 'pointer', marginBottom: '10px' } }, h('strong', null, 'Giọng AI tự nhiên'), neuralOk ? ' · đang bật' : ' · chỉ dùng trên Mac'),
-    neuralBadge,
-    h('div', { class: 'row', style: { marginBottom: '12px' } }, h('button', { class: 'btn sm', type: 'button', onclick: connect }, 'Nối với máy này'),
-      h('label', { class: 'small' }, h('input', { type: 'checkbox', checked: s.useNeuralTts !== false, onchange: (e) => setSettings({ useNeuralTts: e.target.checked }) }), ' Ưu tiên giọng AI khi có')),
-    h('div', { class: 'grid c2' },
-      nrow('Giọng AI nữ (女)', nf, '你好，我是小月！今天我们一起练习中文吧。'),
-      nrow('Giọng AI nam (男)', nm, '你好，我是阿南，你今天忙吗？'),
-      nrow('Giọng AI dẫn (旁白)', nn, '你好，我们开始上课吧。'),
-      h('label', { class: 'field' }, h('span', null, 'Địa chỉ máy đọc'), ttsUrl))));
+  const neuralRows = h('div', { class: 'grid c2', hidden: !neuralOk },
+      nrow('Giọng nữ (女)', nf, '你好，我是小月！今天我们一起练习中文吧。'),
+      nrow('Giọng nam (男)', nm, '你好，我是阿南，你今天忙吗？'),
+      nrow('Giọng dẫn (旁白)', nn, '你好，我们开始上课吧。'),
+      h('label', { class: 'field' }, h('span', null, 'Địa chỉ máy đọc'), ttsUrl));
+  neuralRows.style.display = neuralOk ? '' : 'none';
+  voiceCard.append(neuralBadge, neuralOk || !aiOnly() || voices.length ? null : h('div', { class: 'row', style: { marginBottom: '14px' } }, h('button', { class: 'btn primary', type: 'button', onclick: async (e) => { const b = e.currentTarget; await connect(); if ((await detectNeuralTts())) b.remove(); } }, 'Bật giọng AI')), neuralRows);
 
   // Giọng thầy giáo (Google)
-  const tv = h('select', { class: 'select', style: { width: '100%', minWidth: 0 }, onchange: () => { setSettings({ teacherVoice: tv.value }); } }, [...GOOGLE_VOICES, ['may', 'Giọng có sẵn của máy (Yu-shu)']].map(([v, l]) => h('option', { value: v, selected: v === s.teacherVoice }, l)));
-  const tvNote = h('div', { class: 'hint', 'aria-live': 'polite' }, 'Giọng Google có giới hạn số câu mỗi ngày với key miễn phí. Hết lượt thì thầy đọc bằng giọng có sẵn.');
+  const tv = h('select', { class: 'select', style: { width: '100%', minWidth: 0 }, onchange: () => { setSettings({ teacherVoice: tv.value }); } }, GOOGLE_VOICES.map(([v, l]) => h('option', { value: v, selected: v === s.teacherVoice }, l)));
+  const tvNote = h('div', { class: 'hint', 'aria-live': 'polite' }, 'Giọng Google có giới hạn số câu mỗi ngày với key miễn phí. Hết lượt thì thầy chỉ đọc câu tiếng Trung, bằng giọng dẫn.');
   const tryTeacher = async (e) => {
-    const b = e.currentTarget, text = '你好，我们开始上课吧。'; b.disabled = true; stopSpeaking();
-    if (tv.value !== 'may' && !(await googleAudio(text, tv.value))) tvNote.textContent = 'Giọng Google đang hết lượt hoặc bận, tạm đọc bằng giọng có sẵn.';
+    const b = e.currentTarget, text = 'Chào em, hôm nay thầy trò mình học câu này nhé: 我们开始上课吧。 Em đọc theo thầy nào!'; b.disabled = true; stopSpeaking();
+    const r = await speakTeacher(text);
+    if (r === null) tvNote.textContent = 'Giọng Google đang hết lượt hoặc bận, tạm đọc câu tiếng Trung bằng giọng dẫn.';
     b.disabled = false;
-    speak(text, { speaker: '旁白', teacher: true }).catch((x) => toast(x.message, 'err'));
+    if (r === null) speak('我们开始上课吧。', { speaker: '旁白' }).catch((x) => toast(x.message, 'err'));
   };
   voiceCard.append(h('label', { class: 'field' }, h('span', null, 'Giọng thầy giáo'), h('div', { class: 'row', style: { flexWrap: 'nowrap' } }, tv, h('button', { class: 'btn sm', type: 'button', onclick: tryTeacher }, '▶ Thử')), tvNote));
 
@@ -124,8 +121,7 @@ export async function render(root) {
     recognitionSupported() ? null : notice('warn', '🎙', 'Trình duyệt chưa hỗ trợ nhận dạng giọng nói tiếng Trung. Dùng Google Chrome hoặc Microsoft Edge để luyện nói (vẫn có thể gõ câu trả lời).'),
     recorderSupported() ? null : notice('warn', '⏺', 'Trình duyệt không hỗ trợ ghi âm.'));
   voiceCard.append(support);
-  const voices = await zhVoices();
-  if (!voices.length && ttsSupported()) voiceCard.append(notice('warn', '🈳', h('div', null, h('p', null, 'Máy chưa có giọng đọc tiếng Trung (zh-CN).'),
+  if (!aiOnly() && !voices.length && ttsSupported()) voiceCard.append(notice('warn', '🈳', h('div', null, h('p', null, 'Máy chưa có giọng đọc tiếng Trung (zh-CN).'),
     h('ul', { class: 'small', style: { margin: 0, paddingLeft: '18px' } },
       h('li', null, 'Windows: Cài đặt → Thời gian & ngôn ngữ → Giọng nói → Thêm giọng → 中文(中华人民共和国).'),
       h('li', null, 'Android: Cài đặt → Hệ thống → Ngôn ngữ → Chuyển văn bản thành giọng nói → cài dữ liệu tiếng Trung.'),
@@ -146,9 +142,9 @@ export async function render(root) {
   pause.addEventListener('input', () => { pauseLbl.textContent = `${pause.value} giây`; save(); });
   const vrow = (label, sel, sp, text) => h('label', { class: 'field' }, h('span', null, label), h('div', { class: 'row', style: { flexWrap: 'nowrap' } }, sel, h('button', { class: 'btn sm', type: 'button', onclick: () => test(sp, text) }, '▶ Thử')));
   const sameNote = h('p', { class: 'hint' });
-  voiceFor('男').then(async (m) => { const f = await voiceFor('女'); if (m.voice && f.voice && m.voice === f.voice) sameNote.textContent = 'Máy chỉ có 1 giọng tiếng Trung: giọng nam được giả lập bằng cách hạ cao độ.'; });
+  if (ownVoices) voiceFor('男').then(async (m) => { const f = await voiceFor('女'); if (m.voice && f.voice && m.voice === f.voice) sameNote.textContent = 'Máy chỉ có 1 giọng tiếng Trung: giọng nam được giả lập bằng cách hạ cao độ.'; });
   voiceCard.append(h('div', { class: 'grid c2' },
-    h('div', null, vrow('Giọng nữ (女)', vf, '女', '你好，我是小月。今天天气很好。'), vrow('Giọng nam (男)', vm, '男', '你好，我叫李明，很高兴认识你。'), vrow('Giọng dẫn (旁白)', vn, '旁白', '问：他们在哪儿？'), sameNote),
+    ownVoices && !neuralOk ? h('div', null, vrow('Giọng nữ (女)', vf, '女', '你好，我是小月。今天天气很好。'), vrow('Giọng nam (男)', vm, '男', '你好，我叫李明，很高兴认识你。'), vrow('Giọng dẫn (旁白)', vn, '旁白', '问：他们在哪儿？'), sameNote) : null,
     h('div', null,
       h('label', { class: 'field' }, h('span', null, 'Tốc độ đọc: ', rateLbl), rate),
       h('label', { class: 'field' }, h('span', null, 'Nghỉ giữa các lần nghe: ', pauseLbl), pause),
@@ -158,7 +154,8 @@ export async function render(root) {
           [['auto', 'Theo hệ thống'], ['light', 'Sáng'], ['dark', 'Tối']].map(([v, l]) => h('option', { value: v, selected: (s.theme || 'auto') === v }, l))))))));
 
   // Đổi giọng khi luyện
-  if (voices.length) {
+  if (neuralOk) voiceCard.append(h('div', { style: { marginTop: '18px' } }, h('label', null, h('input', { type: 'checkbox', checked: s.voiceMix !== false, onchange: (e) => setSettings({ voiceMix: e.target.checked }) }), ' ', h('strong', null, 'Đổi giọng khi luyện')), h('p', { class: 'hint' }, 'Mỗi từ, mỗi câu do một giọng AI khác đọc để tai quen nhiều người nói. Hội thoại và đề thi vẫn dùng ba giọng ở trên.')));
+  else if (voices.length) {
     const pool = new Set((await mixPool()).map((v) => v.voiceURI));
     const saveMix = () => setSettings({ mixVoices: [...pool] });
     const box = h('div', { class: 'grid c3', style: { gap: '4px 16px' } }, voices.map((v) => h('div', { class: 'row', style: { flexWrap: 'nowrap', justifyContent: 'space-between' } },

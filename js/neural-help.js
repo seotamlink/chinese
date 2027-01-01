@@ -1,7 +1,6 @@
 // Cửa sổ hướng dẫn bật máy đọc (server.py) khi web không nối được. Máy đọc chạy lên là cửa sổ tự đóng.
 import { h, modal, toast } from './ui.js';
-import { getSettings, setSettings } from './settings.js';
-import { detectNeuralTts } from './tts.js';
+import { aiOnly, aiVoiceReady, detectNeuralTts, onNeedVoice } from './tts.js';
 
 const COMMAND = 'bash ~/.gemini/antigravity/scratch/chinese/start_local.command';
 const SEEN = 'ttkk:nhac-may-doc';
@@ -23,7 +22,7 @@ export async function neuralHelp() {
     };
     timer = setTimeout(check, 3000);
     return h('div', null,
-      h('h2', { style: { marginTop: 0 } }, 'Giọng AI đang tắt'),
+      h('h2', { style: { marginTop: 0 } }, 'Cần bật giọng AI để nghe'),
       h('ol', { style: { margin: '0 0 12px', paddingLeft: '20px', lineHeight: 1.8 } },
         h('li', null, 'Mở Terminal: bấm Cmd + Space, gõ Terminal, Enter.'),
         h('li', null, 'Dán lệnh dưới đây rồi Enter. Để nguyên cửa sổ Terminal.')),
@@ -31,8 +30,8 @@ export async function neuralHelp() {
       status,
       h('div', { class: 'row' },
         h('button', { class: 'btn primary', type: 'button', onclick: copy }, 'Chép lệnh'),
-        h('button', { class: 'btn', type: 'button', onclick: () => close(null) }, 'Dùng giọng thường'),
-        h('button', { class: 'btn ghost', type: 'button', onclick: () => { setSettings({ ttsServerUrl: '' }); close(null); toast('Đã tắt. Muốn bật lại thì vào Cài đặt', 'ok'); } }, 'Đừng nhắc nữa')));
+        h('button', { class: 'btn', type: 'button', onclick: () => close(null) }, 'Để sau')),
+      h('p', { class: 'small muted', style: { margin: '14px 0 0' } }, 'Không muốn cài? Mở web này bằng Microsoft Edge, trong đó có sẵn giọng AI.'));
   });
   clearTimeout(timer);
   open = false;
@@ -40,11 +39,10 @@ export async function neuralHelp() {
   return !!ok;
 }
 
-// Lúc mở web: chỉ nhắc nếu trình duyệt này đã từng nối máy đọc, mỗi lần mở trình duyệt nhắc một lần
+// Lúc mở web trên máy tính mà chưa có giọng AI: nhắc một lần mỗi phiên. Sau đó bấm nghe ở đâu thì hiện ở đó.
+onNeedVoice(neuralHelp);
 export async function remindNeural() {
-  const s = getSettings();
-  if (s.useNeuralTts === false || !/^https?:\/\/(127\.0\.0\.1|localhost)\b/.test(s.ttsServerUrl || '')) return;
-  if (await detectNeuralTts(true)) return;
+  if (!aiOnly() || await aiVoiceReady(true)) return;
   try { if (sessionStorage.getItem(SEEN)) return; sessionStorage.setItem(SEEN, '1'); } catch { /* vẫn nhắc */ }
   neuralHelp();
 }

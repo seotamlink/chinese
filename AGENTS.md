@@ -18,7 +18,7 @@ Web học tiếng Trung cho một người dùng, chạy tại 68.trxavc.com. Đ
 - Giải thích bằng tiếng Việt, ngắn, dễ hiểu cho người học từ số 0.
 
 ## Giọng đọc
-Giọng mặc định là giọng có sẵn của trình duyệt. Người dẫn là Yu-shu, đừng bỏ. Không tự đọc hướng dẫn bằng tiếng Việt. Giọng AI chạy qua `server.py` trên máy là tùy chọn.
+Trên máy tính chỉ dùng giọng AI (máy đọc `server.py`, hoặc giọng Natural có sẵn trong Microsoft Edge). Chưa có thì hiện hướng dẫn bật, không quay về giọng hệ điều hành. Điện thoại không chạy được máy đọc nên vẫn dùng giọng của máy. Thầy AI giảng tiếng Việt lẫn tiếng Trung bằng giọng Google (`js/google-voice.js`).
 
 ## Ghi chú bàn giao
 Ghi trong nội dung commit: đã làm gì, đã thử gì, còn gì chưa chắc.

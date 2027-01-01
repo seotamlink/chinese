@@ -2,12 +2,12 @@
 // Trang tự chọn từ cần hỏi và tự tính điểm; AI chỉ hỏi, chấm từng câu và giải thích.
 import { h, clear, notice, toast, icon, shuffle } from '../ui.js';
 import { getVocab, getLessons } from '../data.js';
-import { hasKey } from '../settings.js';
+import { getSettings, setSettings, hasKey } from '../settings.js';
 import { generateFast } from '../gemini.js';
 import { updateProgress, pushLimited } from '../storage.js';
 import { completeTask, markReviewed, planPool, today, PASS } from '../plan.js';
 import { vocabState, review } from '../srs.js';
-import { speak, speakVi, stopSpeaking } from '../tts.js';
+import { speak, speakTeacher, stopSpeaking } from '../tts.js';
 import { startRecognition, recognitionSupported, SR_UNSUPPORTED_MSG } from '../speech.js';
 import { dataProblem } from './common.js';
 
@@ -39,11 +39,11 @@ export function talkView(root, lv, ctx) {
     const learned = words.filter((w) => st[w.id]?.reviews).sort((a, b) => (st[b.id].last || 0) - (st[a.id].last || 0)).slice(0, 30);
     const pool = rev.length ? old : pp.length >= 4 ? pp : learned.length >= 4 ? learned : words.slice(0, 10);
     const what = rev.length ? `từ của Bài ${rev.join(', ')}` : pp.length >= 4 ? 'các từ của bài hôm nay' : learned.length >= 4 ? 'các từ bạn học gần đây' : `10 từ đầu của HSK ${lv}`;
-    let free = recognitionSupported(), readVi = false;
+    let free = recognitionSupported(), readVi = getSettings().teacherVi !== false;
     root.append(h('div', { class: 'card' }, h('h2', { style: { marginTop: 0 } }, rev.length ? 'Ôn bài cũ với thầy AI' : 'Nói chuyện với thầy AI'),
       h('p', null, `Thầy hỏi ${COUNT} câu về ${what}. Bạn nói hoặc gõ, thầy sửa ngay rồi hỏi tiếp. Chưa hiểu thì cứ hỏi lại bằng tiếng Việt.`),
       recognitionSupported() ? h('label', null, h('input', { type: 'checkbox', checked: free, onchange: (e) => { free = e.target.checked; } }), ' Tự bật micro sau khi thầy hỏi xong') : notice('warn', '🎙', SR_UNSUPPORTED_MSG),
-      h('div', null, h('label', null, h('input', { type: 'checkbox', onchange: (e) => { readVi = e.target.checked; } }), ' Đọc to cả tiếng Việt (giọng máy, không hay lắm)')),
+      h('div', null, h('label', null, h('input', { type: 'checkbox', checked: readVi, onchange: (e) => { readVi = e.target.checked; setSettings({ teacherVi: readVi }); } }), ' Thầy giảng bằng tiếng Việt (giọng Google)')),
       h('p', { class: 'small muted' }, 'Giọng nói được Chrome chép thành chữ, câu trả lời gửi tới Google Gemini để chấm. Thầy chấm từ và ngữ pháp, chưa chấm được thanh điệu.'),
       h('button', { class: 'btn primary lg', onclick: () => { clear(root); stop = session(root, { lv, ctx, words: pick(pool), free, readVi, plan: !rev.length && pp.length >= 4, rev, allowed: [...new Set([...'你 我 他 她 是 不 吗 什么 谁 叫 名字 的 有 在 哪儿 好 很 老师 学生 中国 人'.split(' '), ...pool.map((w) => w.hanzi), ...learned.map((w) => w.hanzi)])].join('、') }); } }, 'Bắt đầu')));
   }).catch((e) => { if (alive) root.append(dataProblem(e, 'Từ vựng')); });
@@ -106,11 +106,17 @@ function session(root, { lv, ctx, words, free, readVi, plan, rev = [], allowed }
     log.append(el); scroll();
     return parts;
   };
+  let told = false;
   const talk = async (parts) => {
     const me = ++turn;
+    if (readVi) {
+      const r = await speakTeacher(parts.map(([, t]) => (/[.!?:。！？：”"]$/.test(t) ? t : `${t}.`)).join(' '));
+      if (me !== turn || abort.signal.aborted) return false;
+      if (r !== null) return r;
+      if (!told) { told = true; toast('Giọng Google hết lượt hoặc đang bận, tạm chỉ đọc câu tiếng Trung.'); }
+    }
     for (const [l, t] of parts) {
       if (l === 'zh') await speak(t, { speaker: '旁白', teacher: true }).catch(() => {});
-      else if (readVi) await speakVi(t);
       else if (free) await new Promise((ok) => setTimeout(ok, Math.min(3500, t.length * 40))); // chừa thời gian đọc rồi mới bật micro
       if (me !== turn || abort.signal.aborted) return false;
     }
