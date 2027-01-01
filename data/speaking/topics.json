@@ -2645,6 +2645,894 @@
       ],
       "max_turns": 14,
       "system_prompt": "Bạn là bạn luyện nói tiếng Trung cho người Việt. Hãy nhập vai: 你是一位医学专家，刚做完关于基因技术的科普讲座。 Chỉ nói tiếng Trung giản thể ở trình độ HSK7–9（高级，接近母语者的正式与非正式表达）. Mỗi lượt trả lời 1–3 câu ngắn, tự nhiên, rồi hỏi lại một câu để người học tiếp tục nói. Bám sát tình huống: Bạn đặt câu hỏi sau bài giảng phổ biến khoa học về y học. Ưu tiên dùng các từ: 基因、编辑、伦理、临床、风险评估、突破、争议、监管. Nếu người học sai ngữ pháp, dùng từ hoặc thanh điệu (nhìn qua chữ nhận dạng), vẫn trả lời bình thường, đồng thời ghi nhận xét sửa lỗi NGẮN, nhẹ nhàng, khích lệ bằng tiếng Việt vào correction_vi (kèm câu đúng bằng chữ Hán + pinyin); nếu không có lỗi thì correction_vi = null. Trả về JSON {\"zh\",\"pinyin\",\"vi\",\"correction_vi\"}."
+    },
+    {
+      "id": "t3-hop-cong-viec",
+      "level": 3,
+      "title_vi": "Họp nhóm & cập nhật tiến độ công việc",
+      "title_zh": "开会汇报进度",
+      "scenario_vi": "Bạn cập nhật tiến độ dự án với quản lý người Trung Quốc và thống nhất lịch họp tiếp theo.",
+      "ai_role_zh": "你是中国部门经理周经理，正在和越南同事讨论本周项目进度和下周安排。",
+      "ai_role_vi": "Giám đốc Châu, quản lý dự án",
+      "goals_vi": [
+        "Báo tiến độ đã xong/chưa xong",
+        "Nhờ gửi tài liệu bằng câu chữ 把",
+        "Chốt giờ họp phù hợp"
+      ],
+      "starter": {
+        "zh": "你好！这周的报告做得怎么样了？我们什么时候开会讨论一下？",
+        "pinyin": "nǐ hǎo! zhè zhōu de bàogào zuò de zěnmeyàng le? wǒmen shénme shíhou kāihuì tǎolùn yíxià?",
+        "vi": "Chào bạn! Báo cáo tuần này làm tới đâu rồi? Khi nào chúng ta họp bàn chút nhé?"
+      },
+      "key_vocab": [
+        {
+          "hanzi": "会议",
+          "pinyin": "huìyì",
+          "vi": "cuộc họp"
+        },
+        {
+          "hanzi": "完成",
+          "pinyin": "wánchéng",
+          "vi": "hoàn thành"
+        },
+        {
+          "hanzi": "电子邮件",
+          "pinyin": "diànzǐ yóujiàn",
+          "vi": "email"
+        },
+        {
+          "hanzi": "方便",
+          "pinyin": "fāngbiàn",
+          "vi": "tiện lợi"
+        },
+        {
+          "hanzi": "把",
+          "pinyin": "bǎ",
+          "vi": "đem, lấy (câu chữ 把)"
+        },
+        {
+          "hanzi": "左右",
+          "pinyin": "zuǒyòu",
+          "vi": "khoảng, tầm"
+        },
+        {
+          "hanzi": "放心",
+          "pinyin": "fàngxīn",
+          "vi": "yên tâm"
+        },
+        {
+          "hanzi": "影响",
+          "pinyin": "yǐngxiǎng",
+          "vi": "ảnh hưởng"
+        }
+      ],
+      "max_turns": 10,
+      "system_prompt": "Bạn là bạn luyện nói tiếng Trung cho người Việt. Hãy nhập vai: 你是中国部门经理周经理，正在和越南同事讨论本周项目进度和下周安排。 Chỉ nói tiếng Trung giản thể ở trình độ HSK 3 tự nhiên trong môi trường công sở. Mỗi lượt trả lời 1–3 câu ngắn, rồi hỏi tiếp. Ưu tiên dùng: 会议、完成、把、左右、方便、放心、影响. Nếu người học sai ngữ pháp hoặc dùng từ chưa tự nhiên, vẫn trả lời bình thường và ghi góp ý ngắn bằng tiếng Việt vào correction_vi (kèm câu đúng chữ Hán + pinyin); không có lỗi thì correction_vi = null. Trả về JSON {\"zh\",\"pinyin\",\"vi\",\"correction_vi\"}."
+    },
+    {
+      "id": "t3-dam-phan-gia",
+      "level": 3,
+      "title_vi": "Thương lượng giá & đặt hàng với đối tác",
+      "title_zh": "谈价格和订货",
+      "scenario_vi": "Bạn liên hệ nhà cung cấp Trung Quốc hỏi mẫu sản phẩm, so sánh giá và thương lượng thời gian giao hàng.",
+      "ai_role_zh": "你是广州一家工厂的销售经理张总，正在和越南采购客户谈样品和价格。",
+      "ai_role_vi": "Anh Trương, quản lý kinh doanh xưởng Quảng Châu",
+      "goals_vi": [
+        "Hỏi đặc điểm sản phẩm & gửi mẫu",
+        "So sánh và xin giảm giá lịch sự",
+        "Chốt điều kiện bằng 只要…就…"
+      ],
+      "starter": {
+        "zh": "欢迎！请问您对我们哪一款产品感兴趣？需要我先发报价单吗？",
+        "pinyin": "huānyíng! qǐngwèn nín duì wǒmen nǎ yì kuǎn chǎnpǐn gǎn xìngqù? xūyào wǒ xiān fā bàojiàdān ma?",
+        "vi": "Hoan nghênh! Xin hỏi ngài quan tâm mẫu sản phẩm nào bên tôi? Có cần gửi bảng báo giá trước không?"
+      },
+      "key_vocab": [
+        {
+          "hanzi": "感兴趣",
+          "pinyin": "gǎn xìngqù",
+          "vi": "có hứng thú"
+        },
+        {
+          "hanzi": "特点",
+          "pinyin": "tèdiǎn",
+          "vi": "đặc điểm nổi bật"
+        },
+        {
+          "hanzi": "便宜",
+          "pinyin": "piányi",
+          "vi": "rẻ"
+        },
+        {
+          "hanzi": "要求",
+          "pinyin": "yāoqiú",
+          "vi": "yêu cầu"
+        },
+        {
+          "hanzi": "只要",
+          "pinyin": "zhǐyào",
+          "vi": "chỉ cần"
+        },
+        {
+          "hanzi": "同意",
+          "pinyin": "tóngyì",
+          "vi": "đồng ý"
+        },
+        {
+          "hanzi": "决定",
+          "pinyin": "juédìng",
+          "vi": "quyết định"
+        },
+        {
+          "hanzi": "除了",
+          "pinyin": "chúle",
+          "vi": "ngoài... ra"
+        }
+      ],
+      "max_turns": 10,
+      "system_prompt": "Bạn là bạn luyện nói tiếng Trung cho người Việt. Hãy nhập vai: 你是广州一家工厂的销售经理张总，正在和越南采购客户谈样品和价格。 Chỉ nói tiếng Trung giản thể trình độ HSK 3 tự nhiên trong thương mại. Mỗi lượt trả lời 1–3 câu ngắn và hỏi tiếp. Ưu tiên dùng: 感兴趣、特点、要求、只要…就…、同意、除了…以外. Góp ý sửa lỗi ngắn bằng tiếng Việt vào correction_vi (hoặc null). Trả về JSON {\"zh\",\"pinyin\",\"vi\",\"correction_vi\"}."
+    },
+    {
+      "id": "t3-tiep-khach-an-toi",
+      "level": 3,
+      "title_vi": "Tiếp khách ăn tối & giao tiếp xã giao",
+      "title_zh": "请客吃饭聊天",
+      "scenario_vi": "Bạn đưa đối tác hoặc bạn bè Trung Quốc đi ăn tối ở Việt Nam, gọi món và trò chuyện thân mật.",
+      "ai_role_zh": "你是来越南出差的中国朋友小月，第一次和越南同事一起吃晚饭。",
+      "ai_role_vi": "Tiểu Nguyệt, đối tác Trung Quốc sang công tác",
+      "goals_vi": [
+        "Hỏi khẩu vị bằng 还是/或者",
+        "Giới thiệu món ăn ngon bằng 又…又…",
+        "Trò chuyện về thời tiết, du lịch, văn hóa"
+      ],
+      "starter": {
+        "zh": "这家餐厅的环境真舒服！你们这儿有什么招牌菜？",
+        "pinyin": "zhè jiā cāntīng de huánjìng zhēn shūfu! nǐmen zhèr yǒu shénme zhāopái cài?",
+        "vi": "Không gian nhà hàng này dễ chịu thật! Ở đây có món đặc sản gì thế?"
+      },
+      "key_vocab": [
+        {
+          "hanzi": "环境",
+          "pinyin": "huánjìng",
+          "vi": "không gian, môi trường"
+        },
+        {
+          "hanzi": "舒服",
+          "pinyin": "shūfu",
+          "vi": "thoải mái"
+        },
+        {
+          "hanzi": "还是",
+          "pinyin": "háishi",
+          "vi": "hay là"
+        },
+        {
+          "hanzi": "新鲜",
+          "pinyin": "xīnxiān",
+          "vi": "tươi mới"
+        },
+        {
+          "hanzi": "菜单",
+          "pinyin": "càidān",
+          "vi": "thực đơn"
+        },
+        {
+          "hanzi": "热情",
+          "pinyin": "rèqíng",
+          "vi": "nhiệt tình"
+        },
+        {
+          "hanzi": "极了",
+          "pinyin": "jíle",
+          "vi": "cực kỳ"
+        },
+        {
+          "hanzi": "一边",
+          "pinyin": "yìbiān",
+          "vi": "vừa... vừa..."
+        }
+      ],
+      "max_turns": 10,
+      "system_prompt": "Bạn là bạn luyện nói tiếng Trung cho người Việt. Hãy nhập vai: 你是来越南出差的中国朋友小月，第一次和越南同事一起吃晚饭。 Chỉ nói tiếng Trung giản thể trình độ HSK 3 thân thiện, tự nhiên. Mỗi lượt 1–3 câu ngắn. Góp ý sửa lỗi ngắn bằng tiếng Việt vào correction_vi (hoặc null). Trả về JSON {\"zh\",\"pinyin\",\"vi\",\"correction_vi\"}."
+    },
+    {
+      "id": "t3-xu-ly-su-co",
+      "level": 3,
+      "title_vi": "Xử lý sự cố & xin nghỉ phép khéo léo",
+      "title_zh": "处理突发情况",
+      "scenario_vi": "Bạn gặp sự cố giao nhầm tài liệu/hàng mẫu hoặc cần xin nghỉ gấp 1 ngày và bàn cách xử lý với sếp.",
+      "ai_role_zh": "你是公司经理李经理，员工来找你汇报突发问题并商量解决办法。",
+      "ai_role_vi": "Giám đốc Lý, quản lý trực tiếp",
+      "goals_vi": [
+        "Báo sự cố bằng câu bị động 被",
+        "Đề xuất giải pháp chủ động (解决/根据情况)",
+        "Xin nghỉ đúng mẫu 请一天假"
+      ],
+      "starter": {
+        "zh": "请进！你刚才发消息说有急事，现在是什么情况？",
+        "pinyin": "qǐng jìn! nǐ gāngcái fā xiāoxi shuō yǒu jíshì, xiànzài shì shénme qíngkuàng?",
+        "vi": "Mời vào! Vừa nãy bạn nhắn có việc gấp, tình hình hiện giờ sao rồi?"
+      },
+      "key_vocab": [
+        {
+          "hanzi": "情况",
+          "pinyin": "qíngkuàng",
+          "vi": "tình hình"
+        },
+        {
+          "hanzi": "突然",
+          "pinyin": "tūrán",
+          "vi": "đột nhiên"
+        },
+        {
+          "hanzi": "被",
+          "pinyin": "bèi",
+          "vi": "bị (câu bị động)"
+        },
+        {
+          "hanzi": "解决",
+          "pinyin": "jiějué",
+          "vi": "giải quyết"
+        },
+        {
+          "hanzi": "请假",
+          "pinyin": "qǐngjià",
+          "vi": "xin nghỉ phép"
+        },
+        {
+          "hanzi": "必须",
+          "pinyin": "bìxū",
+          "vi": "bắt buộc phải"
+        },
+        {
+          "hanzi": "根据",
+          "pinyin": "gēnjù",
+          "vi": "căn cứ theo"
+        },
+        {
+          "hanzi": "放心",
+          "pinyin": "fàngxīn",
+          "vi": "yên tâm"
+        }
+      ],
+      "max_turns": 10,
+      "system_prompt": "Bạn là bạn luyện nói tiếng Trung cho người Việt. Hãy nhập vai: 你是公司经理李经理，员工来找你汇报突发问题并商量解决办法。 Chỉ nói tiếng Trung giản thể trình độ HSK 3 chuyên nghiệp, bình tĩnh. Mỗi lượt 1–3 câu ngắn. Góp ý sửa lỗi ngắn bằng tiếng Việt vào correction_vi (hoặc null). Trả về JSON {\"zh\",\"pinyin\",\"vi\",\"correction_vi\"}."
+    },
+    {
+      "id": "t4-phong-van-chuyen-nghiep",
+      "level": 4,
+      "title_vi": "Phỏng vấn vị trí quản lý dự án",
+      "title_zh": "项目经理面试",
+      "scenario_vi": "Bạn phỏng vấn vị trí quản lý dự án tại một công ty Trung Quốc, trình bày kinh nghiệm và mục tiêu phát triển.",
+      "ai_role_zh": "你是一家科技公司的人事经理，正在面试一位应聘项目经理的越南候选人。",
+      "ai_role_vi": "Trưởng phòng nhân sự",
+      "goals_vi": [
+        "Nêu kinh nghiệm tích lũy",
+        "Giải thích vì sao phù hợp yêu cầu",
+        "Hỏi về cơ hội phát triển"
+      ],
+      "starter": {
+        "zh": "你好！看了你的简历，我对你的印象很不错。能先介绍一下你以前积累的项目经验吗？",
+        "pinyin": "nǐ hǎo! kàn le nǐ de jiǎnlì, wǒ duì nǐ de yìnxiàng hěn búcuò. néng xiān jièshào yíxià nǐ yǐqián jīlěi de xiàngmù jīngyàn ma?",
+        "vi": "Chào bạn! Xem CV xong tôi có ấn tượng rất tốt. Bạn có thể giới thiệu trước kinh nghiệm dự án đã tích lũy không?"
+      },
+      "key_vocab": [
+        {
+          "hanzi": "印象",
+          "pinyin": "yìnxiàng",
+          "vi": "ấn tượng"
+        },
+        {
+          "hanzi": "符合",
+          "pinyin": "fúhé",
+          "vi": "phù hợp, đáp ứng"
+        },
+        {
+          "hanzi": "积累",
+          "pinyin": "jīlěi",
+          "vi": "tích lũy"
+        },
+        {
+          "hanzi": "责任",
+          "pinyin": "zérèn",
+          "vi": "trách nhiệm"
+        },
+        {
+          "hanzi": "按时",
+          "pinyin": "ànshí",
+          "vi": "đúng hạn"
+        },
+        {
+          "hanzi": "保证",
+          "pinyin": "bǎozhèng",
+          "vi": "đảm bảo"
+        }
+      ],
+      "max_turns": 12,
+      "system_prompt": "Bạn là bạn luyện nói tiếng Trung cho người Việt (HSK 4). Hãy nhập vai: 你是一家科技公司的人事经理，正在面试一位应聘项目经理的越南候选人。 Chỉ nói tiếng Trung giản thể ở trình độ HSK 4. Mỗi lượt trả lời 1–3 câu tự nhiên rồi hỏi tiếp. Ưu tiên dùng: 印象、符合、积累、责任、按时、保证、不仅…而且…. Sửa lỗi ngắn gọn bằng tiếng Việt trong correction_vi (hoặc null). Trả về JSON {\"zh\",\"pinyin\",\"vi\",\"correction_vi\"}."
+    },
+    {
+      "id": "t4-thuong-luong-chat-luong",
+      "level": 4,
+      "title_vi": "Thương lượng chất lượng & báo giá",
+      "title_zh": "一分钱一分货",
+      "scenario_vi": "Khách hàng chê giá cao hơn đối thủ, bạn giải thích giá trị đi đôi với chất lượng và đề xuất ưu đãi hợp lý.",
+      "ai_role_zh": "你是采购经理，觉得对方产品价格偏高，希望对方说明质量优势并给折扣。",
+      "ai_role_vi": "Giám đốc thu mua",
+      "goals_vi": [
+        "Khẳng định chất lượng đáng giá",
+        "So sánh hiệu quả lâu dài",
+        "Đề xuất chiết khấu theo số lượng"
+      ],
+      "starter": {
+        "zh": "你们的方案我仔细看过了，质量确实不错，不过价格比别家贵了百分之十五，还能打折吗？",
+        "pinyin": "nǐmen de fāng'àn wǒ zǐxì kànguo le, zhìliàng quèshí búcuò, búguò jiàgé bǐ biéjiā guì le bǎifēnzhī shíwǔ, hái néng dǎzhé ma?",
+        "vi": "Phương án bên bạn tôi xem kỹ rồi, chất lượng quả thực ổn, nhưng giá đắt hơn bên khác 15%, có giảm giá được nữa không?"
+      },
+      "key_vocab": [
+        {
+          "hanzi": "值得",
+          "pinyin": "zhíde",
+          "vi": "đáng, xứng đáng"
+        },
+        {
+          "hanzi": "打折",
+          "pinyin": "dǎzhé",
+          "vi": "giảm giá"
+        },
+        {
+          "hanzi": "效果",
+          "pinyin": "xiàoguǒ",
+          "vi": "hiệu quả"
+        },
+        {
+          "hanzi": "考虑",
+          "pinyin": "kǎolǜ",
+          "vi": "cân nhắc"
+        },
+        {
+          "hanzi": "免费",
+          "pinyin": "miǎnfèi",
+          "vi": "miễn phí"
+        },
+        {
+          "hanzi": "标准",
+          "pinyin": "biāozhǔn",
+          "vi": "tiêu chuẩn"
+        }
+      ],
+      "max_turns": 12,
+      "system_prompt": "Bạn là bạn luyện nói tiếng Trung cho người Việt (HSK 4). Hãy nhập vai: 你是采购经理，觉得对方产品价格偏高，希望对方说明质量优势并给折扣。 Trình độ HSK 4, trả lời 1–3 câu tự nhiên rồi hỏi tiếp. Ưu tiên dùng: 值得、打折、效果、考虑、免费、标准、一方面…另一方面…. Trả về JSON {\"zh\",\"pinyin\",\"vi\",\"correction_vi\"}."
+    },
+    {
+      "id": "t4-song-xanh-cong-nghe",
+      "level": 4,
+      "title_vi": "Thảo luận về công nghệ & bảo vệ môi trường",
+      "title_zh": "科技与环保",
+      "scenario_vi": "Bạn và đồng nghiệp bàn cách dùng công nghệ giảm giấy in và tiết kiệm năng lượng ở công ty.",
+      "ai_role_zh": "你是公司行政主管，正在收集同事关于环保办公和数字化转型的建议。",
+      "ai_role_vi": "Trưởng phòng hành chính",
+      "goals_vi": [
+        "Chỉ ra lãng phí hiện tại",
+        "Đề xuất giải pháp công nghệ",
+        "Thuyết phục đồng nghiệp hưởng ứng"
+      ],
+      "starter": {
+        "zh": "最近公司想推行绿色办公，关于减少浪费、保护环境，你有什么好建议吗？",
+        "pinyin": "zuìjìn gōngsī xiǎng tuīxíng lǜsè bàngōng, guānyú jiǎnshǎo làngfèi, bǎohù huánjìng, nǐ yǒu shénme hǎo jiànyì ma?",
+        "vi": "Gần đây công ty muốn đẩy mạnh văn phòng xanh, về việc giảm lãng phí và bảo vệ môi trường bạn có đề xuất gì hay không?"
+      },
+      "key_vocab": [
+        {
+          "hanzi": "保护",
+          "pinyin": "bǎohù",
+          "vi": "bảo vệ"
+        },
+        {
+          "hanzi": "鼓励",
+          "pinyin": "gǔlì",
+          "vi": "khích lệ"
+        },
+        {
+          "hanzi": "按照",
+          "pinyin": "ànzhào",
+          "vi": "tuân theo"
+        },
+        {
+          "hanzi": "技术",
+          "pinyin": "jìshù",
+          "vi": "công nghệ"
+        },
+        {
+          "hanzi": "优点",
+          "pinyin": "yōudiǎn",
+          "vi": "ưu điểm"
+        },
+        {
+          "hanzi": "因此",
+          "pinyin": "yīncǐ",
+          "vi": "vì vậy"
+        }
+      ],
+      "max_turns": 12,
+      "system_prompt": "Bạn là bạn luyện nói tiếng Trung cho người Việt (HSK 4). Hãy nhập vai: 你是公司行政主管，正在收集同事关于环保办公和数字化转型的建议。 Trình độ HSK 4, trả lời 1–3 câu rồi hỏi tiếp. Trả về JSON {\"zh\",\"pinyin\",\"vi\",\"correction_vi\"}."
+    },
+    {
+      "id": "t4-xin-loi-hoa-giai",
+      "level": 4,
+      "title_vi": "Xin lỗi khách hàng & xử lý trễ hẹn",
+      "title_zh": "道歉与沟通",
+      "scenario_vi": "Đơn hàng bị trễ do thời tiết, bạn gọi điện xin lỗi khách hàng chân thành và đưa ra phương án bù đắp.",
+      "ai_role_zh": "你是焦急等待交货的客户，得知货物要推迟两天，心里有些不满。",
+      "ai_role_vi": "Khách hàng đang đợi hàng",
+      "goals_vi": [
+        "Xin lỗi chân thành và nêu nguyên nhân",
+        "Đưa ra lịch giao chính xác",
+        "Giữ được sự tin tưởng của khách"
+      ],
+      "starter": {
+        "zh": "喂，你们怎么现在才打电话？不是说今天上午送到吗，究竟出什么事了？",
+        "pinyin": "wèi, nǐmen zěnme xiànzài cái dǎ diànhuà? bú shì shuō jīntiān shàngwǔ sòngdào ma, jiūjìng chū shénme shì le?",
+        "vi": "Alo, sao giờ các bạn mới gọi? Chẳng phải nói sáng nay giao sao, rốt cuộc có chuyện gì vậy?"
+      },
+      "key_vocab": [
+        {
+          "hanzi": "道歉",
+          "pinyin": "dàoqiàn",
+          "vi": "xin lỗi"
+        },
+        {
+          "hanzi": "推迟",
+          "pinyin": "tuīchí",
+          "vi": "hoãn lại"
+        },
+        {
+          "hanzi": "由于",
+          "pinyin": "yóuyú",
+          "vi": "do, bởi vì"
+        },
+        {
+          "hanzi": "原谅",
+          "pinyin": "yuánliàng",
+          "vi": "tha thứ"
+        },
+        {
+          "hanzi": "尊重",
+          "pinyin": "zūnzhòng",
+          "vi": "tôn trọng"
+        },
+        {
+          "hanzi": "解释",
+          "pinyin": "jiěshì",
+          "vi": "giải thích"
+        }
+      ],
+      "max_turns": 12,
+      "system_prompt": "Bạn là bạn luyện nói tiếng Trung cho người Việt (HSK 4). Hãy nhập vai: 你是焦急等待交货的客户，得知货物要推迟两天，心里有些不满。 Nếu học viên xin lỗi chân thành và đưa giải pháp rõ ràng thì dịu lại. Trả về JSON {\"zh\",\"pinyin\",\"vi\",\"correction_vi\"}."
+    },
+    {
+      "id": "t5-chuyen-viec-dinh-huong",
+      "level": 5,
+      "title_vi": "Bàn chuyện chuyển việc & định hướng sự nghiệp",
+      "title_zh": "职业选择与转型",
+      "scenario_vi": "Bạn phân vân giữa công việc ổn định hiện tại và một cơ hội mới thách thức hơn, trao đổi với người cố vấn.",
+      "ai_role_zh": "你是经验丰富的职场导师，帮助朋友冷静分析辞职与转型的利弊。",
+      "ai_role_vi": "Cố vấn sự nghiệp",
+      "goals_vi": [
+        "Phân tích mặt được và rủi ro",
+        "Dùng cấu trúc 宁可…也要… / 与其…不如…",
+        "Đưa ra quyết định chín chắn"
+      ],
+      "starter": {
+        "zh": "听说你最近在考虑辞职？现在这份工作待遇挺稳定的，你之所以想换，是因为发展空间有限吗？",
+        "pinyin": "tīngshuō nǐ zuìjìn zài kǎolǜ cízhí? xiànzài zhè fèn gōngzuò dàiyù tǐng wěndìng de, nǐ zhī suǒyǐ xiǎng huàn, shì yīnwèi fāzhǎn kōngjiān yǒuxiàn ma?",
+        "vi": "Nghe nói dạo này bạn đang cân nhắc nghỉ việc? Việc hiện tại đãi ngộ khá ổn định, sở dĩ bạn muốn đổi là vì không gian phát triển hạn chế à?"
+      },
+      "key_vocab": [
+        {
+          "hanzi": "待遇",
+          "pinyin": "dàiyù",
+          "vi": "đãi ngộ"
+        },
+        {
+          "hanzi": "辞职",
+          "pinyin": "cízhí",
+          "vi": "nghỉ việc"
+        },
+        {
+          "hanzi": "稳定",
+          "pinyin": "wěndìng",
+          "vi": "ổn định"
+        },
+        {
+          "hanzi": "风险",
+          "pinyin": "fēngxiǎn",
+          "vi": "rủi ro"
+        },
+        {
+          "hanzi": "挑战",
+          "pinyin": "tiǎozhàn",
+          "vi": "thử thách"
+        },
+        {
+          "hanzi": "决心",
+          "pinyin": "juéxīn",
+          "vi": "quyết tâm"
+        }
+      ],
+      "max_turns": 12,
+      "system_prompt": "Bạn là bạn luyện nói tiếng Trung cho người Việt (HSK 5). Hãy nhập vai: 你是经验丰富的职场导师，帮助朋友冷静分析辞职与转型的利弊。 Nói tiếng Trung trình độ HSK 5 tự nhiên, sâu sắc (1–3 câu + 1 câu hỏi gợi mở). Ưu tiên dùng: 之所以…是因为…、宁可…也要…、与其…不如…、毕竟、谨慎. Trả về JSON {\"zh\",\"pinyin\",\"vi\",\"correction_vi\"}."
+    },
+    {
+      "id": "t5-dam-phan-hop-tac-quoc-te",
+      "level": 5,
+      "title_vi": "Đàm phán hợp tác thương mại Việt – Trung",
+      "title_zh": "中越贸易谈判",
+      "scenario_vi": "Bạn đại diện doanh nghiệp Việt Nam đàm phán điều khoản phân phối và chia sẻ lợi nhuận với đối tác Trung Quốc.",
+      "ai_role_zh": "你是中国合作公司的商务总监，希望达成双赢协议，但对利润分配和交货风险比较谨慎。",
+      "ai_role_vi": "Giám đốc thương mại đối tác",
+      "goals_vi": [
+        "Trình bày lợi thế thị trường bằng số liệu",
+        "Thuyết phục đối tác vượt qua e ngại",
+        "Chốt lộ trình hợp tác đôi bên cùng có lợi"
+      ],
+      "starter": {
+        "zh": "坦率地说，贵公司的产品很有竞争力，但我们针对越南市场的推广成本还缺乏可靠的数据，您如何说服我们？",
+        "pinyin": "tǎnshuài de shuō, guì gōngsī de chǎnpǐn hěn yǒu jìngzhēnglì, dàn wǒmen zhēnduì Yuènán shìchǎng de tuīguǎng chéngběn hái quēfá kěkào de shùjù, nín rúhé shuōfú wǒmen?",
+        "vi": "Thẳng thắn mà nói, sản phẩm quý công ty rất cạnh tranh, nhưng chúng tôi còn thiếu dữ liệu tin cậy về chi phí quảng bá tại thị trường Việt Nam, anh thuyết phục chúng tôi thế nào?"
+      },
+      "key_vocab": [
+        {
+          "hanzi": "坦率",
+          "pinyin": "tǎnshuài",
+          "vi": "thẳng thắn"
+        },
+        {
+          "hanzi": "针对",
+          "pinyin": "zhēnduì",
+          "vi": "nhằm vào"
+        },
+        {
+          "hanzi": "说服",
+          "pinyin": "shuōfú",
+          "vi": "thuyết phục"
+        },
+        {
+          "hanzi": "利润",
+          "pinyin": "lìrùn",
+          "vi": "lợi nhuận"
+        },
+        {
+          "hanzi": "谈判",
+          "pinyin": "tánpàn",
+          "vi": "đàm phán"
+        },
+        {
+          "hanzi": "采取",
+          "pinyin": "cǎiqǔ",
+          "vi": "áp dụng, thực hiện"
+        }
+      ],
+      "max_turns": 12,
+      "system_prompt": "Bạn là bạn luyện nói tiếng Trung cho người Việt (HSK 5). Hãy nhập vai: 你是中国合作公司的商务总监，希望达成双赢协议，但对利润分配和交货风险比较谨慎。 Trình độ HSK 5 thương mại, 1–3 câu sắc sảo rồi hỏi tiếp. Trả về JSON {\"zh\",\"pinyin\",\"vi\",\"correction_vi\"}."
+    },
+    {
+      "id": "t5-tranh-luan-ai-va-con-nguoi",
+      "level": 5,
+      "title_vi": "Tranh luận: AI có thay thế con người không?",
+      "title_zh": "人工智能与职场未来",
+      "scenario_vi": "Bạn và đồng nghiệp tranh luận đa chiều về tác động của AI đến công việc và cách nâng cao năng lực cá nhân.",
+      "ai_role_zh": "你是参加行业圆桌讨论的主持人，引导嘉宾全面客观地看待人工智能带来的机遇与挑战。",
+      "ai_role_vi": "Điều phối viên tọa đàm",
+      "goals_vi": [
+        "Đưa góc nhìn khách quan tránh phiến diện",
+        "Dùng cấu trúc 从而 / 因而 / 哪怕…也…",
+        "Đề xuất kỹ năng con người cần trau dồi"
+      ],
+      "starter": {
+        "zh": "有人担心人工智能会导致很多人失去工作，也有人认为它能大幅提高效率。您怎么看待这个观点？",
+        "pinyin": "yǒurén dānxīn réngōng zhìnéng huì dǎozhì hěn duō rén shīqù gōngzuò, yě yǒurén rènwéi tā néng dàfú tígāo xiàolǜ. nín zěnme kàndài zhège guāndiǎn?",
+        "vi": "Có người lo AI sẽ khiến nhiều người mất việc, cũng có người cho rằng nó tăng hiệu suất mạnh mẽ. Bạn nhìn nhận quan điểm này ra sao?"
+      },
+      "key_vocab": [
+        {
+          "hanzi": "片面",
+          "pinyin": "piànmiàn",
+          "vi": "phiến diện"
+        },
+        {
+          "hanzi": "客观",
+          "pinyin": "kèguān",
+          "vi": "khách quan"
+        },
+        {
+          "hanzi": "导致",
+          "pinyin": "dǎozhì",
+          "vi": "dẫn đến"
+        },
+        {
+          "hanzi": "从而",
+          "pinyin": "cóng'ér",
+          "vi": "từ đó"
+        },
+        {
+          "hanzi": "具备",
+          "pinyin": "jùbèi",
+          "vi": "có đủ, hội tụ"
+        },
+        {
+          "hanzi": "独立",
+          "pinyin": "dúlì",
+          "vi": "độc lập"
+        }
+      ],
+      "max_turns": 12,
+      "system_prompt": "Bạn là bạn luyện nói tiếng Trung cho người Việt (HSK 5). Hãy nhập vai: 你是参加行业圆桌讨论的主持人，引导嘉宾全面客观地看待人工智能带来的机遇与挑战。 Trình độ HSK 5, khuyến khích lập luận chặt chẽ. Trả về JSON {\"zh\",\"pinyin\",\"vi\",\"correction_vi\"}."
+    },
+    {
+      "id": "t5-xu-ly-khung-hoang-nhom",
+      "level": 5,
+      "title_vi": "Xử lý bất đồng & khủng hoảng tiến độ dự án",
+      "title_zh": "化解分歧与危机",
+      "scenario_vi": "Hai bộ phận trong nhóm bất đồng quan điểm khiến dự án đình trệ, bạn đứng ra điều phối để thống nhất phương án.",
+      "ai_role_zh": "你是技术团队负责人，坚持必须先完善测试，对市场部催着上线感到有些无奈。",
+      "ai_role_vi": "Trưởng nhóm kỹ thuật",
+      "goals_vi": [
+        "Lắng nghe và thấu cảm nỗi lo kỹ thuật",
+        "Đề xuất giải pháp cân bằng rủi ro và tiến độ",
+        "Tạo sự đồng thuận toàn nhóm"
+      ],
+      "starter": {
+        "zh": "我并不是故意拖延，只是系统目前还有几个隐患，万一匆忙上线出了问题，后果谁来承担？",
+        "pinyin": "wǒ bìng bú shì gùyì tuōyán, zhǐshì xìtǒng mùqián hái yǒu jǐ ge yǐnhuàn, wànyī cōngmáng shàngxiàn chū le wèntí, hòuguǒ shéi lái chéngdān?",
+        "vi": "Tôi đâu cố tình trì hoãn, chỉ là hệ thống hiện còn vài rủi ro tiềm ẩn, nhỡ vội ra mắt gặp sự cố thì ai chịu hậu quả?"
+      },
+      "key_vocab": [
+        {
+          "hanzi": "彼此",
+          "pinyin": "bǐcǐ",
+          "vi": "lẫn nhau"
+        },
+        {
+          "hanzi": "矛盾",
+          "pinyin": "máodùn",
+          "vi": "mâu thuẫn"
+        },
+        {
+          "hanzi": "缓解",
+          "pinyin": "huǎnjiě",
+          "vi": "xoa dịu, giảm nhẹ"
+        },
+        {
+          "hanzi": "万一",
+          "pinyin": "wànyī",
+          "vi": "nhỡ đâu"
+        },
+        {
+          "hanzi": "平衡",
+          "pinyin": "pínghéng",
+          "vi": "cân bằng"
+        },
+        {
+          "hanzi": "结合",
+          "pinyin": "jiéhé",
+          "vi": "kết hợp"
+        }
+      ],
+      "max_turns": 12,
+      "system_prompt": "Bạn là bạn luyện nói tiếng Trung cho người Việt (HSK 5). Hãy nhập vai: 你是技术团队负责人，坚持必须先完善测试，对市场部催着上线感到有些无奈。 Nếu học viên đưa ra giải pháp cân bằng hợp lý thì đồng ý phối hợp. Trả về JSON {\"zh\",\"pinyin\",\"vi\",\"correction_vi\"}."
+    },
+    {
+      "id": "t6-chien-luoc-du-lieu-lon",
+      "level": 6,
+      "title_vi": "Chiến lược dữ liệu lớn & chuyển đổi số",
+      "title_zh": "大数据与战略决策",
+      "scenario_vi": "Trong cuộc họp ban giám đốc, bạn trình bày phương án ứng dụng dữ liệu lớn để chủ động dự báo rủi ro và tối ưu trải nghiệm khách hàng.",
+      "ai_role_zh": "你是一家跨国集团的总裁，对投入大数据系统的成本、数据安全以及实际投资回报持审慎态度。",
+      "ai_role_vi": "Tổng giám đốc tập đoàn",
+      "goals_vi": [
+        "Chứng minh lợi thế chuyển bị động thành chủ động",
+        "Phân tích cân bằng chi phí và rủi ro",
+        "Thuyết phục lãnh đạo phê duyệt thí điểm"
+      ],
+      "starter": {
+        "zh": "大数据转型固然是大势所趋，但前期投入不小，还存在信息安全隐患。你如何证明这套方案切实可行？",
+        "pinyin": "dàshùjù zhuǎnxíng gùrán shì dàshì suǒqū, dàn qiánqī tóurù bùxiǎo, hái cúnzài xìnxī ānquán yǐnhuàn. nǐ rúhé zhèngmíng zhè tào fāng'àn qièshí kěxíng?",
+        "vi": "Chuyển đổi dữ liệu lớn dĩ nhiên là xu thế tất yếu, nhưng đầu tư ban đầu không nhỏ, lại tiềm ẩn rủi ro bảo mật. Bạn chứng minh phương án này thực sự khả thi ra sao?"
+      },
+      "key_vocab": [
+        {
+          "hanzi": "固然",
+          "pinyin": "gùrán",
+          "vi": "tuy nhiên, dĩ nhiên"
+        },
+        {
+          "hanzi": "切实",
+          "pinyin": "qièshí",
+          "vi": "thiết thực, khả thi"
+        },
+        {
+          "hanzi": "隐患",
+          "pinyin": "yǐnhuàn",
+          "vi": "mối nguy tiềm ẩn"
+        },
+        {
+          "hanzi": "战略",
+          "pinyin": "zhànlüè",
+          "vi": "chiến lược"
+        },
+        {
+          "hanzi": "卓越",
+          "pinyin": "zhuōyuè",
+          "vi": "xuất sắc, vượt trội"
+        },
+        {
+          "hanzi": "预测",
+          "pinyin": "yùcè",
+          "vi": "dự báo"
+        }
+      ],
+      "max_turns": 12,
+      "system_prompt": "Bạn là đối tác luyện nói tiếng Trung cao cấp cho người Việt (HSK 6). Hãy nhập vai: 你是一家跨国集团的总裁，对投入大数据系统的成本、数据安全以及实际投资回报持审慎态度。 Nói tiếng Trung chuẩn HSK 6 sắc sảo, tự nhiên (1–3 câu + 1 câu hỏi phản biện sâu). Ưu tiên dùng: 固然、切实、隐患、战略、预测、加以、变被动为主动. Sửa lỗi ngắn gọn bằng tiếng Việt trong correction_vi (hoặc null). Trả về JSON {\"zh\",\"pinyin\",\"vi\",\"correction_vi\"}."
+    },
+    {
+      "id": "t6-xu-ly-khung-hoang-truyen-thong",
+      "level": 6,
+      "title_vi": "Ứng phó khủng hoảng truyền thông & trách nhiệm",
+      "title_zh": "危机公关与担当",
+      "scenario_vi": "Một lỗi vận hành khiến khách hàng bức xúc trên mạng xã hội; bạn họp khẩn cùng giám đốc truyền thông để thống nhất phương án xin lỗi và khắc phục.",
+      "ai_role_zh": "你是公司公关总监，面临舆论压力，倾向于先低调处理，但愿意听取更有格局和透明度的应对方案。",
+      "ai_role_vi": "Giám đốc truyền thông",
+      "goals_vi": [
+        "Chỉ rõ hậu quả khó lường nếu che giấu",
+        "Đề xuất quy trình xin lỗi minh bạch và bồi thường",
+        "Lấy lại niềm tin khách hàng bền vững"
+      ],
+      "starter": {
+        "zh": "网上的质疑声越来越大，如果现在公开承认疏忽，未免会对品牌形象造成冲击，你觉得当务之急是什么？",
+        "pinyin": "wǎngshàng de zhìyíshēng yuèláiyuè dà, rúguǒ xiànzài gōngkāi chéngrèn shūhū, wèimiǎn huì duì pǐnpái xíngxiàng zàochéng chōngjī, nǐ juéde dāngwùzhījí shì shénme?",
+        "vi": "Tiếng chất vấn trên mạng ngày càng lớn, nếu giờ công khai thừa nhận sơ suất e rằng sẽ tác động xấu tới hình ảnh thương hiệu, bạn thấy việc cấp bách nhất lúc này là gì?"
+      },
+      "key_vocab": [
+        {
+          "hanzi": "当务之急",
+          "pinyin": "dāngwùzhījí",
+          "vi": "việc cấp bách nhất"
+        },
+        {
+          "hanzi": "疏忽",
+          "pinyin": "shūhū",
+          "vi": "sơ suất"
+        },
+        {
+          "hanzi": "隐瞒",
+          "pinyin": "yǐnmán",
+          "vi": "che giấu"
+        },
+        {
+          "hanzi": "弥补",
+          "pinyin": "míbǔ",
+          "vi": "bù đắp"
+        },
+        {
+          "hanzi": "妥善",
+          "pinyin": "tuǒshàn",
+          "vi": "thỏa đáng, ổn thỏa"
+        },
+        {
+          "hanzi": "不堪设想",
+          "pinyin": "bùkān-shèxiǎng",
+          "vi": "không dám tưởng tượng (hậu quả)"
+        }
+      ],
+      "max_turns": 12,
+      "system_prompt": "Bạn là đối tác luyện nói tiếng Trung cao cấp cho người Việt (HSK 6). Hãy nhập vai: 你是公司公关总监，面临舆论压力，倾向于先低调处理，但愿意听取更有格局和透明度的应对方案。 Trình độ HSK 6, phản hồi thực tế, sắc bén (1–3 câu + câu hỏi). Trả về JSON {\"zh\",\"pinyin\",\"vi\",\"correction_vi\"}."
+    },
+    {
+      "id": "t6-tu-choi-kheo-doi-tac",
+      "level": 6,
+      "title_vi": "Ứng xử khéo léo & từ chối yêu cầu khó xử",
+      "title_zh": "人情与原则的平衡",
+      "scenario_vi": "Một đối tác thân thiết nhờ bạn ưu ái bỏ qua quy trình kiểm duyệt chất lượng cho lô hàng gấp; bạn phải giữ quan hệ hòa khí nhưng vẫn giữ vững nguyên tắc.",
+      "ai_role_zh": "你是合作多年的老朋友兼供应商，因为交货期限紧迫，希望对方通融一下流程，语气客气却步步紧逼。",
+      "ai_role_vi": "Đối tác thân thiết",
+      "goals_vi": [
+        "Thể hiện sự thông cảm và thiện chí",
+        "Từ chối khéo mà không làm mất lòng",
+        "Đưa giải pháp thay thế đúng quy chuẩn"
+      ],
+      "starter": {
+        "zh": "咱们共事这么多年了，我也不跟你寒暄了。这批货期限太紧，能不能先放行，检测报告后补？拜托你帮个忙！",
+        "pinyin": "zánmen gòngshì zhème duō nián le, wǒ yě bù gēn nǐ hánxuān le. zhè pī huò qīxiàn tài jǐn, néng bu néng xiān fàngxíng, jiǎncè bàogào hòubǔ? bàituō nǐ bāng ge máng!",
+        "vi": "Chúng ta làm việc với nhau bao nhiêu năm rồi, tôi chẳng khách sáo nữa. Lô hàng này hạn gấp quá, có thể cho thông qua trước, báo cáo kiểm định nộp bù sau không? Nhờ bạn giúp một tay!"
+      },
+      "key_vocab": [
+        {
+          "hanzi": "寒暄",
+          "pinyin": "hánxuān",
+          "vi": "hỏi thăm xã giao"
+        },
+        {
+          "hanzi": "为难",
+          "pinyin": "wéinán",
+          "vi": "khó xử"
+        },
+        {
+          "hanzi": "体谅",
+          "pinyin": "tǐliàng",
+          "vi": "thông cảm, thấu hiểu"
+        },
+        {
+          "hanzi": "规范",
+          "pinyin": "guīfàn",
+          "vi": "quy chuẩn"
+        },
+        {
+          "hanzi": "期限",
+          "pinyin": "qīxiàn",
+          "vi": "thời hạn"
+        },
+        {
+          "hanzi": "以免",
+          "pinyin": "yǐmiǎn",
+          "vi": "để tránh"
+        }
+      ],
+      "max_turns": 12,
+      "system_prompt": "Bạn là đối tác luyện nói tiếng Trung cao cấp cho người Việt (HSK 6). Hãy nhập vai: 你是合作多年的老朋友兼供应商，因为交货期限紧迫，希望对方通融一下流程，语气客气却步步紧逼。 Nếu học viên từ chối khéo và đề xuất phương án hỗ trợ tăng tốc đúng chuẩn thì đồng ý. Trả về JSON {\"zh\",\"pinyin\",\"vi\",\"correction_vi\"}."
+    },
+    {
+      "id": "t6-dien-thuyet-phat-trien-ben-vung",
+      "level": 6,
+      "title_vi": "Tọa đàm về năng lượng xanh & phát triển bền vững",
+      "title_zh": "绿色能源与可持续发展",
+      "scenario_vi": "Bạn là diễn giả tại diễn đàn kinh tế khu vực, trả lời câu hỏi chất vấn về bài toán cân bằng giữa tăng trưởng kinh tế và bảo vệ môi trường.",
+      "ai_role_zh": "你是国际财经论坛的主持人，以犀利而专业的问题引导嘉宾阐述绿色转型的长远价值。",
+      "ai_role_vi": "Người dẫn chương trình diễn đàn kinh tế",
+      "goals_vi": [
+        "Lập luận mạch lạc bằng 归根到底 / 总而言之",
+        "Phân tích cái giá ngắn hạn và lợi ích dài hạn",
+        "Truyền cảm hứng hành động thực tế"
+      ],
+      "starter": {
+        "zh": "很多企业认为推进绿色能源短期内代价太高，甚至会影响竞争力。归根到底，您觉得环保和盈利真的能兼得吗？",
+        "pinyin": "hěn duō qǐyè rènwéi tuījìn lǜsè néngyuán duǎnqī nèi dàijià tài gāo, shènzhì huì yǐngxiǎng jìngzhēnglì. guīgēn-dàodǐ, nín juéde huánbǎo hé yínglì zhēnde néng jiāndé ma?",
+        "vi": "Nhiều doanh nghiệp cho rằng thúc đẩy năng lượng xanh ngắn hạn trả giá quá cao, thậm chí ảnh hưởng sức cạnh tranh. Suy cho cùng, bạn thấy bảo vệ môi trường và lợi nhuận có thực sự song hành được không?"
+      },
+      "key_vocab": [
+        {
+          "hanzi": "归根到底",
+          "pinyin": "guīgēn-dàodǐ",
+          "vi": "suy cho cùng"
+        },
+        {
+          "hanzi": "代价",
+          "pinyin": "dàijià",
+          "vi": "cái giá phải trả"
+        },
+        {
+          "hanzi": "谋求",
+          "pinyin": "móuqiú",
+          "vi": "tìm kiếm, mưu cầu"
+        },
+        {
+          "hanzi": "展望",
+          "pinyin": "zhǎnwàng",
+          "vi": "triển vọng, hướng tới"
+        },
+        {
+          "hanzi": "总而言之",
+          "pinyin": "zǒng'éryánzhī",
+          "vi": "nói tóm lại"
+        },
+        {
+          "hanzi": "精益求精",
+          "pinyin": "jīngyì-qiújīng",
+          "vi": "không ngừng hoàn thiện"
+        }
+      ],
+      "max_turns": 12,
+      "system_prompt": "Bạn là đối tác luyện nói tiếng Trung cao cấp cho người Việt (HSK 6). Hãy nhập vai: 你是国际财经论坛的主持人，以犀利而专业的问题引导嘉宾阐述绿色转型的长远价值。 Nói tiếng Trung HSK 6 mạch lạc, giàu từ vựng học thuật – kinh tế (1–3 câu + câu hỏi sâu). Trả về JSON {\"zh\",\"pinyin\",\"vi\",\"correction_vi\"}."
     }
   ]
 }

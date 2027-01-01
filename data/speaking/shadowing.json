@@ -869,6 +869,662 @@
       "description_vi": "Vlog đời sống, khẩu ngữ nhanh tự nhiên.",
       "segments": [],
       "auto_segments": true
+    },
+    {
+      "id": "sh-tts-hsk3-office",
+      "level": 3,
+      "title": "Họp văn phòng & nhắc nhở bằng câu chữ 把",
+      "source": "tts",
+      "youtube": null,
+      "segments": [
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "今天的会议五点左右结束。",
+          "pinyin": "jīntiān de huìyì wǔ diǎn zuǒyòu jiéshù.",
+          "vi": "Cuộc họp hôm nay kết thúc tầm 5 giờ.",
+          "speaker": "女"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "下班前别忘了把报告发给我。",
+          "pinyin": "xiàbān qián bié wàng le bǎ bàogào fā gěi wǒ.",
+          "vi": "Trước khi tan làm đừng quên gửi báo cáo cho mình nhé.",
+          "speaker": "女"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "放心，我刚才已经把电子邮件发过去了。",
+          "pinyin": "fàngxīn, wǒ gāngcái yǐjīng bǎ diànzǐ yóujiàn fā guòqù le.",
+          "vi": "Yên tâm, vừa nãy mình đã gửi email đi rồi.",
+          "speaker": "男"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "收到，谢谢！走的时候记得把空调关了。",
+          "pinyin": "shōudào, xièxie! zǒu de shíhou jìde bǎ kōngtiáo guān le.",
+          "vi": "Đã nhận, cảm ơn! Lúc về nhớ tắt điều hòa nhé.",
+          "speaker": "女"
+        }
+      ]
+    },
+    {
+      "id": "sh-tts-hsk3-deal",
+      "level": 3,
+      "title": "Đàm phán hợp tác & thuyết phục đối tác",
+      "source": "tts",
+      "youtube": null,
+      "segments": [
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "关于这次的新方案，我相信他们一定会同意的。",
+          "pinyin": "guānyú zhè cì de xīn fāng'àn, wǒ xiāngxìn tāmen yídìng huì tóngyì de.",
+          "vi": "Về phương án mới lần này, tôi tin chắc họ sẽ đồng ý.",
+          "speaker": "男"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "我们的产品不但质量好，而且价格比别人便宜多了。",
+          "pinyin": "wǒmen de chǎnpǐn búdàn zhìliàng hǎo, érqiě jiàgé bǐ biérén piányi duō le.",
+          "vi": "Sản phẩm bên mình không những chất lượng tốt mà giá còn rẻ hơn nhiều.",
+          "speaker": "女"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "除了交货时间需要提前两天以外，其他都没什么问题。",
+          "pinyin": "chúle jiāohuò shíjiān xūyào tíqián liǎng tiān yǐwài, qítā dōu méi shénme wèntí.",
+          "vi": "Trừ thời gian giao hàng cần đẩy sớm 2 ngày ra thì các phần khác đều ổn.",
+          "speaker": "男"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "太棒了，只要质量没问题，价格好商量！",
+          "pinyin": "tài bàng le, zhǐyào zhìliàng méi wèntí, jiàgé hǎo shāngliang!",
+          "vi": "Tuyệt quá, chỉ cần chất lượng ổn thì giá cả dễ bàn!",
+          "speaker": "女"
+        }
+      ]
+    },
+    {
+      "id": "sh-tts-hsk3-client",
+      "level": 3,
+      "title": "Tiếp khách, gọi món & trò chuyện tự nhiên",
+      "source": "tts",
+      "youtube": null,
+      "segments": [
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "欢迎光临！请问您想喝茶还是喝咖啡？",
+          "pinyin": "huānyíng guānglín! qǐngwèn nín xiǎng hē chá háishi hē kāfēi?",
+          "vi": "Chào mừng quý khách! Ngài muốn uống trà hay cà phê ạ?",
+          "speaker": "女"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "喝绿茶或者白开水都行，谢谢。",
+          "pinyin": "hē lǜchá huòzhě báikāishuǐ dōu xíng, xièxie.",
+          "vi": "Uống trà xanh hoặc nước lọc đều được, cảm ơn.",
+          "speaker": "男"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "桌子上放着一些新鲜水果，您请随便用。",
+          "pinyin": "zhuōzi shang fàngzhe yìxiē xīnxiān shuǐguǒ, nín qǐng suíbiàn yòng.",
+          "vi": "Trên bàn có đặt ít hoa quả tươi, ngài cứ tự nhiên dùng.",
+          "speaker": "女"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "我们一边喝茶，一边聊聊下一步的计划吧。",
+          "pinyin": "wǒmen yìbiān hē chá, yìbiān liáoliao xià yí bù de jìhuà ba.",
+          "vi": "Chúng ta vừa uống trà vừa bàn kế hoạch bước tiếp theo nhé.",
+          "speaker": "男"
+        }
+      ]
+    },
+    {
+      "id": "sh-tts-hsk3-crisis",
+      "level": 3,
+      "title": "Xử lý sự cố & phản xạ khi nghe không rõ",
+      "source": "tts",
+      "youtube": null,
+      "segments": [
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "不好意思，信号不太好，我听不太清楚，你能再说一遍吗？",
+          "pinyin": "bù hǎoyìsi, xìnhào bú tài hǎo, wǒ tīng bú tài qīngchu, nǐ néng zài shuō yí biàn ma?",
+          "vi": "Xin lỗi, sóng yếu quá tôi nghe chưa rõ, bạn nói lại lần nữa được không?",
+          "speaker": "男"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "刚才发现给客户的样品被发错了，怎么办？",
+          "pinyin": "gāngcái fāxiàn gěi kèhù de yàngpǐn bèi fācuò le, zěnme bàn?",
+          "vi": "Vừa nãy phát hiện mẫu gửi cho khách bị gửi nhầm rồi, làm sao giờ?",
+          "speaker": "男"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "别慌，我们一起想办法解决，先联系快递试试看。",
+          "pinyin": "bié huāng, wǒmen yìqǐ xiǎng bànfǎ jiějué, xiān liánxì kuàidì shìshi kàn.",
+          "vi": "Đừng cuống, mình cùng tìm cách giải quyết, gọi bên chuyển phát thử trước đã.",
+          "speaker": "女"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "只有坦诚沟通，才能真正赢得客户的信任。",
+          "pinyin": "zhǐyǒu tǎnchéng gōutōng, cái néng zhēnzhèng yíngdé kèhù de xìnrèn.",
+          "vi": "Chỉ khi giao tiếp thẳng thắn mới thật sự giành được niềm tin của khách.",
+          "speaker": "女"
+        }
+      ]
+    },
+    {
+      "id": "sh-tts-hsk4-interview",
+      "level": 4,
+      "title": "Phỏng vấn & tạo ấn tượng chuyên nghiệp",
+      "source": "tts",
+      "youtube": null,
+      "segments": [
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "经理对我的第一印象挺不错的，说我的条件完全符合要求。",
+          "pinyin": "jīnglǐ duì wǒ de dì-yī yìnxiàng tǐng búcuò de, shuō wǒ de tiáojiàn wánquán fúhé yāoqiú.",
+          "vi": "Giám đốc có ấn tượng đầu về tôi khá tốt, nói điều kiện của tôi hoàn toàn đáp ứng yêu cầu.",
+          "speaker": "男"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "其实刚毕业的时候，不要太着急赚钱，更重要的是积累经验。",
+          "pinyin": "qíshí gāng bìyè de shíhou, búyào tài zháojí zhuànqián, gèng zhòngyào de shì jīlěi jīngyàn.",
+          "vi": "Thật ra lúc mới ra trường đừng quá vội kiếm tiền, quan trọng hơn là tích lũy kinh nghiệm.",
+          "speaker": "女"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "无论做什么工作，只要按时完成任务，就能赢得大家的信任。",
+          "pinyin": "wúlùn zuò shénme gōngzuò, zhǐyào ànshí wánchéng rènwu, jiù néng yíngdé dàjiā de xìnrèn.",
+          "vi": "Dù làm công việc gì, chỉ cần hoàn thành đúng hạn là sẽ giành được niềm tin của mọi người.",
+          "speaker": "男"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "另外，平时多和同事交流，不仅能提高效率，还能拉近彼此的距离。",
+          "pinyin": "lìngwài, píngshí duō hé tóngshì jiāoliú, bùjǐn néng tígāo xiàolǜ, hái néng lājìn bǐcǐ de jùlí.",
+          "vi": "Ngoài ra, ngày thường trao đổi nhiều với đồng nghiệp không chỉ tăng hiệu suất mà còn kéo gần khoảng cách.",
+          "speaker": "女"
+        }
+      ]
+    },
+    {
+      "id": "sh-tts-hsk4-value",
+      "level": 4,
+      "title": "Tiền nào của nấy & mua sắm thông minh",
+      "source": "tts",
+      "youtube": null,
+      "segments": [
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "我买东西的原则很简单：只买对的，不买贵的。",
+          "pinyin": "wǒ mǎi dōngxi de yuánzé hěn jiǎndān: zhǐ mǎi duì de, bù mǎi guì de.",
+          "vi": "Nguyên tắc mua đồ của tôi rất đơn giản: chỉ mua thứ đúng, không mua thứ đắt.",
+          "speaker": "女"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "不过俗话说一分钱一分货，质量好的产品确实更值得投资。",
+          "pinyin": "búguò súhuà shuō yì fēn qián yì fēn huò, zhìliàng hǎo de chǎnpǐn quèshí gèng zhíde tóuzī.",
+          "vi": "Nhưng tục ngữ có câu tiền nào của nấy, sản phẩm chất lượng tốt quả thật đáng đầu tư hơn.",
+          "speaker": "男"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "尤其是每天都要用的电脑，最好多比较比较再做决定。",
+          "pinyin": "yóuqí shì měitiān dōu yào yòng de diànnǎo, zuìhǎo duō bǐjiào bǐjiào zài zuò juédìng.",
+          "vi": "Đặc biệt là chiếc máy tính dùng mỗi ngày, tốt nhất nên so sánh kỹ rồi mới quyết định.",
+          "speaker": "女"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "这家店刚好年底打折，还免费送货上门，咱们顺便去看看吧。",
+          "pinyin": "zhè jiā diàn gānghǎo niándǐ dǎzhé, hái miǎnfèi sònghuò shàngmén, zánmen shùnbiàn qù kànkan ba.",
+          "vi": "Cửa hàng này vừa khéo giảm giá cuối năm, lại giao tận nhà miễn phí, mình tiện thể ghé xem nhé.",
+          "speaker": "男"
+        }
+      ]
+    },
+    {
+      "id": "sh-tts-hsk4-resilience",
+      "level": 4,
+      "title": "Kiên trì vượt khó & tiêu chuẩn hạnh phúc",
+      "source": "tts",
+      "youtube": null,
+      "segments": [
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "所有的困难都是暂时的，只要你不放弃，阳光总在风雨后。",
+          "pinyin": "suǒyǒu de kùnnan dōu shì zànshí de, zhǐyào nǐ bú fàngqì, yángguāng zǒng zài fēngyǔ hòu.",
+          "vi": "Mọi khó khăn đều chỉ là tạm thời, chỉ cần bạn không bỏ cuộc, nắng luôn đến sau cơn mưa.",
+          "speaker": "女"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "通过这段时间的坚持练习，你的汉语口语水平提高了不少。",
+          "pinyin": "tōngguò zhè duàn shíjiān de jiānchí liànxí, nǐ de Hànyǔ kǒuyǔ shuǐpíng tígāo le bùshǎo.",
+          "vi": "Qua quãng thời gian kiên trì luyện tập này, trình độ nói tiếng Trung của bạn đã tăng lên đáng kể.",
+          "speaker": "男"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "一方面我们要努力工作，另一方面也千万别忽视了身体健康。",
+          "pinyin": "yì fāngmiàn wǒmen yào nǔlì gōngzuò, lìng yì fāngmiàn yě qiānwàn bié hūshì le shēntǐ jiànkāng.",
+          "vi": "Một mặt chúng ta phải nỗ lực làm việc, mặt khác tuyệt đối đừng lơ là sức khỏe.",
+          "speaker": "女"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "既然决定了目标，就勇敢地走下去，别让自己将来后悔。",
+          "pinyin": "jìrán juédìng le mùbiāo, jiù yǒnggǎn de zǒu xiàqù, bié ràng zìjǐ jiānglái hòuhuǐ.",
+          "vi": "Đã quyết định mục tiêu rồi thì cứ dũng cảm bước tiếp, đừng để bản thân sau này hối hận.",
+          "speaker": "男"
+        }
+      ]
+    },
+    {
+      "id": "sh-tts-hsk4-life",
+      "level": 4,
+      "title": "Giao tiếp tinh tế & thấu hiểu lẫn nhau",
+      "source": "tts",
+      "youtube": null,
+      "segments": [
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "生气的时候千万别随便说话，否则很容易伤害到身边的人。",
+          "pinyin": "shēngqì de shíhou qiānwàn bié suíbiàn shuōhuà, fǒuzé hěn róngyì shānghài dào shēnbiān de rén.",
+          "vi": "Lúc tức giận tuyệt đối đừng nói bừa, nếu không rất dễ làm tổn thương người bên cạnh.",
+          "speaker": "女"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "遇到误会时，最好先冷静下来，弄清楚究竟是怎么回事。",
+          "pinyin": "yùdào wùhuì shí, zuìhǎo xiān lěngjìng xiàlái, nòng qīngchu jiūjìng shì zěnme huí shì.",
+          "vi": "Khi gặp hiểu lầm, tốt nhất hãy bình tĩnh lại trước, làm rõ rốt cuộc chuyện là thế nào.",
+          "speaker": "男"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "如果不得不批评别人，态度要友好一点儿，多给对方一些鼓励。",
+          "pinyin": "rúguǒ bùdébù pīpíng biérén, tàidu yào yǒuhǎo yìdiǎnr, duō gěi duìfāng yìxiē gǔlì.",
+          "vi": "Nếu buộc phải góp ý người khác, thái độ hãy thân thiện một chút, động viên đối phương nhiều hơn.",
+          "speaker": "女"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "学会尊重与原谅，我们的生活一定会变得越来越美好。",
+          "pinyin": "xuéhuì zūnzhòng yǔ yuánliàng, wǒmen de shēnghuó yídìng huì biànde yuèláiyuè měihǎo.",
+          "vi": "Học cách tôn trọng và tha thứ, cuộc sống của chúng ta chắc chắn sẽ ngày càng tốt đẹp hơn.",
+          "speaker": "男"
+        }
+      ]
+    },
+    {
+      "id": "sh-tts-hsk5-career",
+      "level": 5,
+      "title": "Bản lĩnh lựa chọn & tư duy trưởng thành",
+      "source": "tts",
+      "youtube": null,
+      "segments": [
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "人生处处都有选择，哪怕面临巨大的压力，也要保持冷静和清醒。",
+          "pinyin": "rénshēng chùchù dōu yǒu xuǎnzé, nǎpà miànlín jùdà de yālì, yě yào bǎochí lěngjìng hé qīngxǐng.",
+          "vi": "Cuộc đời nơi đâu cũng có lựa chọn, cho dù đối mặt áp lực lớn đến mấy cũng phải giữ bình tĩnh và tỉnh táo.",
+          "speaker": "男"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "与其总是抱怨环境不够理想，不如先问问自己还能改变些什么。",
+          "pinyin": "yǔqí zǒngshì bàoyuàn huánjìng búgòu lǐxiǎng, bùrú xiān wènwen zìjǐ hái néng gǎibiàn xiē shénme.",
+          "vi": "Thay vì cứ phàn nàn môi trường chưa lý tưởng, chi bằng tự hỏi bản thân còn có thể thay đổi điều gì.",
+          "speaker": "女"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "他之所以能出色地完成任务，是因为平时始终注重积累和反思。",
+          "pinyin": "tā zhī suǒyǐ néng chūsè de wánchéng rènwu, shì yīnwèi píngshí shǐzhōng zhùzhòng jīlěi hé fǎnsī.",
+          "vi": "Sở dĩ anh ấy hoàn thành xuất sắc nhiệm vụ là bởi ngày thường luôn chú trọng tích lũy và suy ngẫm.",
+          "speaker": "男"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "我宁可多花一点时间打牢基础，也不愿意草率地做出决定。",
+          "pinyin": "wǒ nìngkě duō huā yìdiǎn shíjiān dǎláo jīchǔ, yě bú yuànyì cǎoshuài de zuòchū juédìng.",
+          "vi": "Tôi thà dành thêm chút thời gian xây chắc nền tảng chứ không muốn ra quyết định vội vàng.",
+          "speaker": "女"
+        }
+      ]
+    },
+    {
+      "id": "sh-tts-hsk5-negotiation",
+      "level": 5,
+      "title": "Nghệ thuật tranh luận & thuyết phục đối tác",
+      "source": "tts",
+      "youtube": null,
+      "segments": [
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "坦率地说，只靠价格战不见得能赢得市场，关键在于产品的长期价值。",
+          "pinyin": "tǎnshuài de shuō, zhǐ kào jiàgézhàn bújiànde néng yíngdé shìchǎng, guānjiàn zàiyú chǎnpǐn de chángqī jiàzhí.",
+          "vi": "Thẳng thắn mà nói, chỉ dựa vào cuộc chiến giá chưa chắc thắng được thị trường, cốt lõi nằm ở giá trị lâu dài của sản phẩm.",
+          "speaker": "男"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "针对客户最关心的风险，我们必须结合可靠的数据做出清晰说明。",
+          "pinyin": "zhēnduì kèhù zuì guānxīn de fēngxiǎn, wǒmen bìxū jiéhé kěkào de shùjù zuòchū qīngxī shuōmíng.",
+          "vi": "Nhằm vào rủi ro khách hàng quan tâm nhất, chúng ta bắt buộc phải kết hợp số liệu tin cậy để giải thích rõ ràng.",
+          "speaker": "女"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "真正高明的说服不是否定对方，而是先站在彼此的角度寻找共识。",
+          "pinyin": "zhēnzhèng gāomíng de shuōfú bú shì fǒudìng duìfāng, ér shì xiān zhàn zài bǐcǐ de jiǎodù xúnzhǎo gòngshí.",
+          "vi": "Thuyết phục cao tay thực sự không phải phủ định đối phương, mà là đứng ở góc độ của nhau tìm tiếng nói chung.",
+          "speaker": "男"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "经过三轮谨慎的谈判，双方总算达成了一致，顺利签下了合同。",
+          "pinyin": "jīngguò sān lún jǐnshèn de tánpàn, shuāngfāng zǒngsuàn dáchéng le yízhì, shùnlì qiānxià le hétong.",
+          "vi": "Trải qua ba vòng đàm phán thận trọng, hai bên rốt cuộc cũng đạt đồng thuận và ký hợp đồng suôn sẻ.",
+          "speaker": "女"
+        }
+      ]
+    },
+    {
+      "id": "sh-tts-hsk5-digital",
+      "level": 5,
+      "title": "Thời đại số, dữ liệu & hiệu suất sống",
+      "source": "tts",
+      "youtube": null,
+      "segments": [
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "如今信息高度发达，人们几乎随时随地都能通过手机获取知识。",
+          "pinyin": "rújīn xìnxī gāodù fādá, rénmen jīhū suíshí suídì dōu néng tōngguò shǒujī huòqǔ zhīshi.",
+          "vi": "Ngày nay thông tin cực kỳ phát triển, mọi người hầu như mọi lúc mọi nơi đều có thể tiếp thu tri thức qua điện thoại.",
+          "speaker": "女"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "但长期熬夜刷手机，往往会导致注意力下降，甚至影响健康。",
+          "pinyin": "dàn chángqī áoyè shuā shǒujī, wǎngwǎng huì dǎozhì zhùyìlì xiàjiàng, shènzhì yǐngxiǎng jiànkāng.",
+          "vi": "Nhưng thức khuya lướt điện thoại kéo dài thường dẫn đến giảm tập trung, thậm chí ảnh hưởng sức khỏe.",
+          "speaker": "男"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "因此，建立有规律的作息非常必要，这样才能持续保持高效状态。",
+          "pinyin": "yīncǐ, jiànlì yǒu guīlǜ de zuòxī fēicháng bìyào, zhèyàng cái néng chíxù bǎochí gāoxiào zhuàngtài.",
+          "vi": "Vì vậy, xây dựng nhịp sinh hoạt điều độ vô cùng cần thiết, như thế mới duy trì trạng thái hiệu suất cao lâu dài.",
+          "speaker": "女"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "多亏你及时提醒，我决定今晚就把不必要的通知全部关掉。",
+          "pinyin": "duōkuī nǐ jíshí tíxǐng, wǒ juédìng jīnwǎn jiù bǎ bú bìyào de tōngzhī quánbù guāndiào.",
+          "vi": "May nhờ bạn nhắc kịp thời, tôi quyết định tối nay tắt hết toàn bộ thông báo không cần thiết.",
+          "speaker": "男"
+        }
+      ]
+    },
+    {
+      "id": "sh-tts-hsk5-wisdom",
+      "level": 5,
+      "title": "Tư duy phản biện & tâm thế an nhiên",
+      "source": "tts",
+      "youtube": null,
+      "segments": [
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "看问题不能太片面，换一个角度思考，往往就能发现新的思路。",
+          "pinyin": "kàn wèntí bù néng tài piànmiàn, huàn yí ge jiǎodù sīkǎo, wǎngwǎng jiù néng fāxiàn xīn de sīlù.",
+          "vi": "Nhìn nhận vấn đề không thể quá phiến diện, đổi một góc nhìn suy nghĩ thường sẽ tìm thấy hướng đi mới.",
+          "speaker": "男"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "宝贵的经验从来不是纸上谈兵得来的，而是在一次次实战中积累出来的。",
+          "pinyin": "bǎoguì de jīngyàn cónglái bú shì zhǐshàng-tánbīng délái de, ér shì zài yí cì cì shízhàn zhōng jīlěi chūlái de.",
+          "vi": "Kinh nghiệm quý báu chưa bao giờ có được từ lý thuyết suông, mà được tích lũy qua từng lần thực chiến.",
+          "speaker": "女"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "虽然我保留自己的看法，但我依然尊重并欣赏你的勇气与诚意。",
+          "pinyin": "suīrán wǒ bǎoliú zìjǐ de kànfǎ, dàn wǒ yīrán zūnzhòng bìng xīnshǎng nǐ de yǒngqì yǔ chéngyì.",
+          "vi": "Tuy tôi bảo lưu quan điểm của mình, nhưng tôi vẫn tôn trọng và trân quý sự dũng cảm cùng thành ý của bạn.",
+          "speaker": "男"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "只要尽了最大的努力，不管结果如何，我们都能坦然面对，感到自豪。",
+          "pinyin": "zhǐyào jìn le zuìdà de nǔlì, bùguǎn jiéguǒ rúhé, wǒmen dōu néng tǎnrán miànduì, gǎndào zìháo.",
+          "vi": "Chỉ cần đã dốc hết sức mình, dù kết quả ra sao chúng ta đều có thể bình thản đối diện và cảm thấy tự hào.",
+          "speaker": "女"
+        }
+      ]
+    },
+    {
+      "id": "sh-tts-hsk6-empathy",
+      "level": 6,
+      "title": "Thấu hiểu, rộng lượng & giữ chữ tín",
+      "source": "tts",
+      "youtube": null,
+      "segments": [
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "人与人相处，遇到分歧在所难免，关键在于彼此多一份宽容和体谅。",
+          "pinyin": "rén yǔ rén xiāngchǔ, yùdào fēnqí zàisuǒ-nánmiǎn, guānjiàn zàiyú bǐcǐ duō yí fèn kuānróng hé tǐliàng.",
+          "vi": "Con người chung sống gặp bất đồng là khó tránh, cốt lõi nằm ở chỗ thêm một phần bao dung và thấu hiểu.",
+          "speaker": "女"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "既然答应了人家的拜托，就应当全力以赴，千万不能辜负对方的期望。",
+          "pinyin": "jìrán dāying le rénjia de bàituō, jiù yīngdāng quánlì-yǐfù, qiānwàn bù néng gūfù duìfāng de qīwàng.",
+          "vi": "Đã nhận lời nhờ cậy của người ta thì phải dốc toàn lực, tuyệt đối không phụ sự kỳ vọng của đối phương.",
+          "speaker": "男"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "心里有委屈别一味隐瞒或暗暗埋怨，坦诚当面沟通，误会顿时就会消除。",
+          "pinyin": "xīnlǐ yǒu wěiqu bié yíwèi yǐnmán huò àn'àn mányuàn, tǎnchéng dāngmiàn gōutōng, wùhuì dùnshí jiù huì xiāochú.",
+          "vi": "Trong lòng ấm ức đừng mãi giấu kín hay oán trách ngầm, thẳng thắn trao đổi trực diện thì hiểu lầm lập tức tan biến.",
+          "speaker": "女"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "能够换位思考、爽快助人的人，无论走到哪里，人际关系总能十分融洽。",
+          "pinyin": "nénggòu huànwèi sīkǎo, shuǎngkuai zhùrén de rén, wúlùn zǒudào nǎlǐ, rénjì guānxi zǒng néng shífēn róngqià.",
+          "vi": "Người biết đặt mình vào vị trí người khác và giúp đỡ sảng khoái, đi đến đâu quan hệ cũng luôn hòa hợp.",
+          "speaker": "男"
+        }
+      ]
+    },
+    {
+      "id": "sh-tts-hsk6-strategy",
+      "level": 6,
+      "title": "Dữ liệu lớn, chiến lược & chủ động ứng biến",
+      "source": "tts",
+      "youtube": null,
+      "segments": [
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "大数据时代的最大价值，在于帮我们提前预测隐患，真正变被动为主动。",
+          "pinyin": "dàshùjù shídài de zuìdà jiàzhí, zàiyú bāng wǒmen tíqián yùcè yǐnhuàn, zhēnzhèng biàn bèidòng wéi zhǔdòng.",
+          "vi": "Giá trị lớn nhất của kỷ nguyên dữ liệu lớn là giúp ta dự báo rủi ro từ sớm, thật sự chuyển bị động thành chủ động.",
+          "speaker": "男"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "面对瞬息万变的市场，固然需要创新激情，但更需要制定切实可行的战略。",
+          "pinyin": "miànduì shùnxī-wànbiàn de shìchǎng, gùrán xūyào chuàngxīn jīqíng, dàn gèng xūyào zhìdìng qièshí kěxíng de zhànlüè.",
+          "vi": "Trước thị trường biến đổi từng giây, dĩ nhiên cần đam mê đổi mới, nhưng càng cần vạch ra chiến lược khả thi.",
+          "speaker": "女"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "团队之所以能扭转局面、取得卓越成就，战略协作的作用不言而喻。",
+          "pinyin": "tuánduì zhī suǒyǐ néng niǔzhuǎn júmiàn, qǔdé zhuōyuè chéngjiù, zhànlüè xiézuò de zuòyòng bùyán'éryù.",
+          "vi": "Sở dĩ đội ngũ đảo ngược được tình thế và đạt thành tựu xuất sắc, vai trò của hợp tác chiến lược là điều hiển nhiên.",
+          "speaker": "男"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "对于客户反馈的每一处细节，我们都要高度重视并迅速加以改良。",
+          "pinyin": "duìyú kèhù fǎnkuì de měi yí chù xìjié, wǒmen dōu yào gāodù zhòngshì bìng xùnsù jiāyǐ gǎiliáng.",
+          "vi": "Với từng chi tiết khách hàng phản hồi, chúng ta đều phải coi trọng cao độ và nhanh chóng cải tiến.",
+          "speaker": "女"
+        }
+      ]
+    },
+    {
+      "id": "sh-tts-hsk6-crisis",
+      "level": 6,
+      "title": "Xử lý khủng hoảng & bản lĩnh nguyên tắc",
+      "source": "tts",
+      "youtube": null,
+      "segments": [
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "在以精细著称的行业里，哪怕一点点疏忽，都可能造成不堪设想的后果。",
+          "pinyin": "zài yǐ jīngxì zhùchēng de hángyè lǐ, nǎpà yìdiǎndiǎn shūhū, dōu kěnéng zàochéng bùkān-shèxiǎng de hòuguǒ.",
+          "vi": "Trong ngành nổi tiếng về độ chính xác, dù chỉ một chút sơ suất cũng có thể gây ra hậu quả khôn lường.",
+          "speaker": "女"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "问题出现后，当务之急不是互相指责，而是查明真相并妥善弥补损失。",
+          "pinyin": "wèntí chūxiàn hòu, dāngwùzhījí bú shì hùxiāng zhǐzé, ér shì chámíng zhēnxiàng bìng tuǒshàn míbǔ sǔnshī.",
+          "vi": "Khi sự cố xảy ra, việc cấp bách nhất không phải đổ lỗi cho nhau, mà là làm rõ sự thật và khắc phục thỏa đáng.",
+          "speaker": "男"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "我们必须在平时就建立规范的监督机制，以免关键时刻措手不及。",
+          "pinyin": "wǒmen bìxū zài píngshí jiù jiànlì guīfàn de jiāndū jīzhì, yǐmiǎn guānjiàn shíkè cuòshǒu-bùjí.",
+          "vi": "Chúng ta phải thiết lập cơ chế giám sát chuẩn mực từ ngày thường để tránh trở tay không kịp lúc gay cấn.",
+          "speaker": "女"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "就算面对再棘手的考验，只要心态沉稳、精益求精，就一定能化险为夷。",
+          "pinyin": "jiùsuàn miànduì zài jíshǒu de kǎoyàn, zhǐyào xīntài chénwěn, jīngyì-qiújīng, jiù yídìng néng huàxiǎn-wéiyí.",
+          "vi": "Cho dù đối mặt thử thách hóc búa đến mấy, chỉ cần tâm thế vững vàng và không ngừng hoàn thiện thì nhất định chuyển nguy thành an.",
+          "speaker": "男"
+        }
+      ]
+    },
+    {
+      "id": "sh-tts-hsk6-growth",
+      "level": 6,
+      "title": "Học hỏi suốt đời & tầm vóc tương lai",
+      "source": "tts",
+      "youtube": null,
+      "segments": [
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "随着科技日益发展，我们必须不断充实自己，以免被飞速变化的时代淘汰。",
+          "pinyin": "suízhe kējì rìyì fāzhǎn, wǒmen bìxū búduàn chōngshí zìjǐ, yǐmiǎn bèi fēisù biànhuà de shídài táotài.",
+          "vi": "Cùng với sự phát triển từng ngày của công nghệ, ta phải không ngừng bồi đắp bản thân để tránh bị thời đại đào thải.",
+          "speaker": "男"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "学好一门外语并非一朝一夕的事，光靠一时热情难以持久，贵在长期执行。",
+          "pinyin": "xuéhǎo yì mén wàiyǔ bìngfēi yìzhāo-yìxī de shì, guāng kào yìshí rèqíng nányǐ chíjiǔ, guìzài chángqī zhíxíng.",
+          "vi": "Học giỏi một ngoại ngữ không phải chuyện một sớm một chiều, chỉ dựa vào hứng thú nhất thời khó bền lâu, quý ở kiên trì thực hiện.",
+          "speaker": "女"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "人的一生难免遭遇挫折，唯独不畏惧失败、勇于突破的人，才能抓住机遇。",
+          "pinyin": "rén de yìshēng nánmiǎn zāoyù cuòzhé, wéidú bú wèijù shībài, yǒngyú tūpò de rén, cái néng zhuāzhù jīyù.",
+          "vi": "Đời người khó tránh va vấp, chỉ những ai không sợ thất bại và dám bứt phá mới nắm bắt được cơ hội.",
+          "speaker": "男"
+        },
+        {
+          "start": null,
+          "end": null,
+          "hanzi": "归根到底，真正的成功并非盲目攀比，而是拥有豁达的胸怀和不断成长的力量。",
+          "pinyin": "guīgēn-dàodǐ, zhēnzhèng de chénggōng bìngfēi mángmù pānbǐ, ér shì yōngyǒu huòdá de xiōnghuái hé búduàn chéngzhǎng de lìliàng.",
+          "vi": "Suy cho cùng, thành công đích thực không phải so bì mù quáng, mà là sở hữu tấm lòng rộng mở và nội lực không ngừng lớn mạnh.",
+          "speaker": "女"
+        }
+      ]
     }
   ]
 }
