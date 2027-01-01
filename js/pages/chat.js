@@ -140,7 +140,17 @@ function chat(root, topic, ctx, back) {
       const asked = history[at - 1].data.zh;
       const prompt = `Hội thoại đến giờ:\n${script(history.slice(0, at))}\n\nCâu vừa hỏi: ${asked}\nHọc viên vừa đáp: ${text}\n\nXét câu đáp rồi trả JSON.`;
       const sys = chatSystemPrompt(topic, levelName(ctx, topic.level)) + (userTurns >= maxTurns ? '\nĐây là lượt cuối: trong zh hãy chào tạm biệt tự nhiên, không hỏi thêm.' : '');
-      const r = await generate({ system: sys, prompt, temperature: 0.5 });
+      // AI bận thì đợi chút rồi thử lại; AI quên hỏi tiếp thì nhắc lại một lần
+      const ask = async (extra = '') => {
+        for (let n = 0; ; n++) {
+          try { return await generate({ system: sys, prompt: prompt + extra, temperature: 0.5 }); } catch (e) {
+            if (n >= 2 || !(e.status >= 500 || e.status === 429 || e.code === 'BAD_JSON')) throw e;
+            await new Promise((ok) => setTimeout(ok, 1500 * (n + 1)));
+          }
+        }
+      };
+      let r = await ask();
+      if (userTurns < maxTurns && !/[？?]/.test(S(r?.zh))) r = await ask('\nNhớ: zh phải kết thúc bằng một câu hỏi, và status chỉ "ok" khi câu đáp đúng vào câu vừa hỏi.').catch(() => r);
       t.remove();
       const d = { zh: S(r?.zh), pinyin: S(r?.pinyin), vi: S(r?.vi), hints: cleanHints(r?.hints) };
       if (!d.zh) throw new Error('AI trả lời chưa đủ. Bấm gửi lại nhé.');
