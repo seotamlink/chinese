@@ -1,13 +1,13 @@
 // Hôm nay học gì: danh sách việc theo lịch 1h30 và các bước học trong bài.
 import { h, clear, pageHead, notice, toast, icon, emptyState } from '../ui.js';
-import { getVocab, getExtra, getSentences, levelKey } from '../data.js';
+import { getVocab, getExtra, getSentences, getLessons, levelKey } from '../data.js';
 import { getProgress, dayKey } from '../storage.js';
 import { setSettings } from '../settings.js';
 import { review, vocabState, nextIntervalLabel } from '../srs.js';
 import { speak, stopSpeaking, hasZhVoice } from '../tts.js';
 import { startRecognition, recognitionSupported } from '../speech.js';
 import { markChars, matchRatio } from '../compare.js';
-import { ensureDay, tasksFor, completeTask, undoTask, planIds, pickSentences, forecast, PASS } from '../plan.js';
+import { ensureDay, tasksFor, completeTask, undoTask, planIds, pickSentences, forecast, reviewDue as lessonsDue, PASS } from '../plan.js';
 import { levelName, dataProblem } from './common.js';
 
 const DAY_VI = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
@@ -62,6 +62,15 @@ function overview(root, { day, words, all, ctx }) {
         r?.score != null ? h('span', { class: `badge ${low ? 'gold' : 'jade'}` }, `${r.score}${low ? ', nên làm lại' : ''}`) : null,
         h('a', { class: `btn sm${t === next ? ' primary' : ''}`, href: t.href }, r ? 'Làm lại' : 'Làm')));
     })));
+  }
+
+  // Bài cũ đến hạn ôn
+  const old = lessonsDue(ctx.level).slice(0, 3);
+  if (old.length) {
+    const list = h('div');
+    root.append(h('div', { class: 'section-title' }, h('h2', null, 'Ôn bài cũ')), h('div', { class: 'card' }, list,
+      h('a', { class: 'btn primary', href: `#/ai-check?bai=${old.map((x) => x.id).join(',')}`, style: { marginTop: '12px' } }, 'Ôn với thầy AI')));
+    getLessons(ctx.level).then((ls) => list.append(...old.map((x) => { const l = ls.find((y) => y.id === x.id); return h('div', { class: 'kv' }, h('span', null, `Bài ${x.id}: ${l?.title || ''}`), h('a', { class: 'small', href: `#/lessons/${x.id}/2` }, 'Xem lại')); }))).catch(() => {});
   }
 
   if (day.words.length) root.append(h('div', { class: 'section-title' }, h('h2', null, 'Từ mới hôm nay')), h('div', { class: 'vocab-chips' }, day.words.map((id) => words.find((w) => w.id === id)).filter(Boolean).map((w) => h('button', { class: 'vchip', onclick: () => say(w.hanzi) }, h('span', { class: 'py' }, w.pinyin), h('span', { class: 'zh' }, w.hanzi), h('span', { class: 'small muted' }, w.meaning_vi)))));

@@ -88,9 +88,11 @@ Không có máy chủ riêng. Tiến độ, cài đặt và API key chỉ lưu t
 
 `data/audio/tones.json`: giọng người thật lấy từ [Audio-CMN](https://github.com/hugolpz/audio-cmn) (Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez), giấy phép [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Đã gộp thành một file, không sửa nội dung âm thanh.
 
-## Bài học HSK 1 đến 3
+## Bài học HSK 1 đến 6
 
 HSK 1 và 2 mỗi cấp 15 bài, HSK 3 có 18 bài, tự soạn trong `tools/lessons/hsk1.py`, `hsk2.py`, `hsk3.py`, gồm ngữ pháp, hội thoại và bài tập (HSK 1: 15 câu, HSK 2 và 3: 20 câu mỗi bài). Nội dung không lấy từ giáo trình nào. Sửa xong thì chạy `python3 tools/lessons/build.py` để tạo lại `data/lessons/`.
+
+HSK 4, 5, 6 mỗi cấp 20 bài do Gemini soạn, nằm trong `tools/lessons/hsk4_data_a.py` đến `hsk6_data_b.py`. Dựng lại bằng `python3 tools/lessons/build456.py`. Học xong một bài thì Hôm nay nhắc ôn lại sau 1, 3, 7, 14, 30 ngày.
 
 ## Lưu tiến độ trên máy chủ
 

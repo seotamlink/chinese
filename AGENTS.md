@@ -13,7 +13,7 @@ Web học tiếng Trung cho một người dùng, chạy tại 68.trxavc.com. Đ
 - Không đổi giao diện, tên thương hiệu, favicon khi chủ web chưa yêu cầu.
 
 ## Bài học
-- Nguồn nằm ở `tools/lessons/hskN.py`. Đừng sửa tay `data/lessons/*.json`: chạy `python3 tools/lessons/build.py` để tạo lại. Công cụ này tự thêm pinyin, biến điệu và báo lỗi từ lạ.
+- Nguồn nằm ở `tools/lessons/hskN.py`. Đừng sửa tay `data/lessons/*.json`: chạy `python3 tools/lessons/build.py` để tạo lại. HSK 4–6 thì sửa `hsk4_data_a.py`… rồi chạy `build456.py`. Các công cụ này tự thêm pinyin, biến điệu và báo lỗi từ lạ.
 - Từ của mỗi cấp phải nằm trong đúng một bài. Câu điền có 3 lựa chọn khác nhau và chỉ một đáp án đúng.
 - Giải thích bằng tiếng Việt, ngắn, dễ hiểu cho người học từ số 0.
 

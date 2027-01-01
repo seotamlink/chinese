@@ -1,11 +1,11 @@
 // Kiểm tra bằng cách nói chuyện: thầy AI hỏi từng câu, bạn nói hoặc gõ, AI sửa ngay rồi hỏi tiếp.
 // Trang tự chọn từ cần hỏi và tự tính điểm; AI chỉ hỏi, chấm từng câu và giải thích.
 import { h, clear, notice, toast, icon, shuffle } from '../ui.js';
-import { getVocab } from '../data.js';
+import { getVocab, getLessons } from '../data.js';
 import { hasKey } from '../settings.js';
 import { generateFast } from '../gemini.js';
 import { updateProgress, pushLimited } from '../storage.js';
-import { completeTask, planPool, today, PASS } from '../plan.js';
+import { completeTask, markReviewed, planPool, today, PASS } from '../plan.js';
 import { vocabState, review } from '../srs.js';
 import { speak, speakVi, stopSpeaking } from '../tts.js';
 import { startRecognition, recognitionSupported, SR_UNSUPPORTED_MSG } from '../speech.js';
@@ -28,27 +28,36 @@ const system = (lv) => [
 export function talkView(root, lv, ctx) {
   let alive = true, stop = null;
   if (!hasKey()) { root.append(notice('warn', '🔑', 'Nói chuyện với thầy AI cần API key Gemini miễn phí. ', h('a', { href: '#/settings' }, 'Thêm key'), '. Chưa có key thì làm tạm phần Bài kiểm tra viết.')); return null; }
-  getVocab(lv).then((words) => {
+  const qs = new URLSearchParams(location.hash.split('?')[1] || '');
+  const ids = (qs.get('bai') || '').split(',').map(Number).filter(Boolean).slice(0, 3);
+  Promise.all([getVocab(lv), ids.length ? getLessons(lv) : []]).then(([words, lessons]) => {
     if (!alive) return;
     const st = vocabState();
-    const plan = new URLSearchParams(location.hash.split('?')[1] || '').get('src') === 'plan' && today();
+    const plan = qs.get('src') === 'plan' && today();
+    const old = lessonWords(lessons.filter((l) => ids.includes(l.id)), words), rev = old.length >= 4 ? ids : [];
     const pp = plan ? planPool(words) : [];
     const learned = words.filter((w) => st[w.id]?.reviews).sort((a, b) => (st[b.id].last || 0) - (st[a.id].last || 0)).slice(0, 30);
-    const pool = pp.length >= 4 ? pp : learned.length >= 4 ? learned : words.slice(0, 10);
-    const what = pp.length >= 4 ? 'các từ của bài hôm nay' : learned.length >= 4 ? 'các từ bạn học gần đây' : `10 từ đầu của HSK ${lv}`;
+    const pool = rev.length ? old : pp.length >= 4 ? pp : learned.length >= 4 ? learned : words.slice(0, 10);
+    const what = rev.length ? `từ của Bài ${rev.join(', ')}` : pp.length >= 4 ? 'các từ của bài hôm nay' : learned.length >= 4 ? 'các từ bạn học gần đây' : `10 từ đầu của HSK ${lv}`;
     let free = recognitionSupported(), readVi = false;
-    root.append(h('div', { class: 'card' }, h('h2', { style: { marginTop: 0 } }, 'Nói chuyện với thầy AI'),
+    root.append(h('div', { class: 'card' }, h('h2', { style: { marginTop: 0 } }, rev.length ? 'Ôn bài cũ với thầy AI' : 'Nói chuyện với thầy AI'),
       h('p', null, `Thầy hỏi ${COUNT} câu về ${what}. Bạn nói hoặc gõ, thầy sửa ngay rồi hỏi tiếp. Chưa hiểu thì cứ hỏi lại bằng tiếng Việt.`),
       recognitionSupported() ? h('label', null, h('input', { type: 'checkbox', checked: free, onchange: (e) => { free = e.target.checked; } }), ' Tự bật micro sau khi thầy hỏi xong') : notice('warn', '🎙', SR_UNSUPPORTED_MSG),
       h('div', null, h('label', null, h('input', { type: 'checkbox', onchange: (e) => { readVi = e.target.checked; } }), ' Đọc to cả tiếng Việt (giọng máy, không hay lắm)')),
       h('p', { class: 'small muted' }, 'Giọng nói được Chrome chép thành chữ, câu trả lời gửi tới Google Gemini để chấm. Thầy chấm từ và ngữ pháp, chưa chấm được thanh điệu.'),
-      h('button', { class: 'btn primary lg', onclick: () => { clear(root); stop = session(root, { lv, ctx, words: pick(pool), free, readVi, plan: pp.length >= 4, allowed: [...new Set([...'你 我 他 她 是 不 吗 什么 谁 叫 名字 的 有 在 哪儿 好 很 老师 学生 中国 人'.split(' '), ...pool.map((w) => w.hanzi), ...learned.map((w) => w.hanzi)])].join('、') }); } }, 'Bắt đầu')));
+      h('button', { class: 'btn primary lg', onclick: () => { clear(root); stop = session(root, { lv, ctx, words: pick(pool), free, readVi, plan: !rev.length && pp.length >= 4, rev, allowed: [...new Set([...'你 我 他 她 是 不 吗 什么 谁 叫 名字 的 有 在 哪儿 好 很 老师 学生 中国 人'.split(' '), ...pool.map((w) => w.hanzi), ...learned.map((w) => w.hanzi)])].join('、') }); } }, 'Bắt đầu')));
   }).catch((e) => { if (alive) root.append(dataProblem(e, 'Từ vựng')); });
   return () => { alive = false; stop?.(); };
 }
+// Từ của bài cũ: chỉ lấy từ thật sự có trong ngữ pháp và hội thoại của bài
+function lessonWords(les, words) {
+  const text = les.flatMap((l) => [...l.grammar.flatMap((g) => g.ex), ...l.dialog.lines].flatMap((s) => s.t.map((t) => t[0])));
+  const set = new Set(text), own = new Set(les.flatMap((l) => l.words));
+  return words.filter((w) => own.has(w.id) && set.has(w.hanzi));
+}
 const pick = (pool) => { const out = []; while (out.length < COUNT) out.push(...shuffle(pool)); return out.slice(0, COUNT); };
 
-function session(root, { lv, ctx, words, free, readVi, plan, allowed }) {
+function session(root, { lv, ctx, words, free, readVi, plan, rev = [], allowed }) {
   const abort = new AbortController();
   const contents = [], marks = [];
   let k = 0, busy = false, rec = null, ended = false, viMic = false, turn = 0;
@@ -163,12 +172,13 @@ function session(root, { lv, ctx, words, free, readVi, plan, allowed }) {
     const miss = [...new Map(marks.filter((m) => m.score < 6).map((m) => [m.w.id, m.w])).values()];
     for (const w of miss) review(w.id, 0);
     updateProgress((p) => pushLimited(p.aichecks, { kind: 'talk', date: new Date().toISOString(), level: String(lv), score, graded: COUNT, count: COUNT, miss: miss.map((w) => w.hanzi), summary: str(d.ask_vi) }, 100));
+    if (rev.length) markReviewed(lv, rev, score);
     if (plan) completeTask('test', { score, miss: miss.map((w) => w.id) });
     count.textContent = 'Xong';
     foot.remove(); box.lastChild.remove();
     talk(bubble(d));
     log.append(h('div', { class: 'result-hero' }, h('div', { class: 'score' }, score, h('small', null, '/100')), h('p', null, score >= PASS ? 'Đạt rồi.' : `Chưa tới ${PASS} điểm.`, miss.length ? h('span', null, ' Đã đưa về phần ôn: ', h('span', { class: 'zh' }, miss.map((w) => w.hanzi).join('、'))) : ''),
-      h('div', { class: 'row', style: { justifyContent: 'center' } }, plan ? h('a', { class: 'btn primary', href: '#/today' }, 'Về bài hôm nay') : null, h('button', { class: 'btn', onclick: () => ctx.navigate(location.hash) }, 'Nói chuyện lượt nữa'))));
+      h('div', { class: 'row', style: { justifyContent: 'center' } }, plan || rev.length ? h('a', { class: 'btn primary', href: '#/today' }, 'Về bài hôm nay') : null, h('button', { class: 'btn', onclick: () => ctx.navigate(location.hash) }, 'Nói chuyện lượt nữa'))));
     scroll();
   }
   async function listen(auto = false) {

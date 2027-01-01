@@ -17,13 +17,37 @@ export function nextToneDay(p = getProgress()) {
 }
 
 // Bài học soạn sẵn: số bài của mỗi cấp, mỗi bài 3 phần, mỗi buổi học một phần
-export const LESSONS = { 1: 15, 2: 15, 3: 18 };
+export const LESSONS = { 1: 15, 2: 15, 3: 18, 4: 20, 5: 20, 6: 20 };
 export const LESSON_PARTS = ['Ngữ pháp', 'Hội thoại', 'Bài tập'];
 export const lessonKey = (level, id) => `${level}-${id}`;
 export function nextLesson(level, p = getProgress()) {
   for (let id = 1; id <= (LESSONS[level] || 0); id++) for (let part = 1; part <= 3; part++) if (!p.lessons[lessonKey(level, id)]?.[part]) return { id, part };
   return null;
 }
+// ---------- Nhắc ôn bài cũ: 1 → 3 → 7 → 14 → 30 ngày sau khi học xong cả 3 phần ----------
+const REVIEW_DAYS = [1, 3, 7, 14, 30];
+export function reviewDue(level, p = getProgress(), now = Date.now()) {
+  const out = [];
+  for (let id = 1; id <= (LESSONS[level] || 0); id++) {
+    const L = p.lessons[lessonKey(level, id)];
+    if (!L || ![1, 2, 3].every((k) => L[k])) continue;
+    const n = Math.min(L.review?.n || 0, REVIEW_DAYS.length - 1);
+    const from = new Date(L.review?.at || Math.max(L[1].at || 0, L[2].at || 0, L[3].at || 0));
+    const due = new Date(from.getFullYear(), from.getMonth(), from.getDate() + REVIEW_DAYS[n]).getTime();
+    if (due <= now) out.push({ id, due, n });
+  }
+  return out.sort((a, b) => a.due - b.due || a.id - b.id);
+}
+// Ôn đạt thì giãn sang mốc xa hơn, chưa đạt thì mai ôn lại
+export function markReviewed(level, ids, score) {
+  updateProgress((p) => {
+    for (const id of ids) {
+      const L = p.lessons[lessonKey(level, id)];
+      if (L) L.review = { at: Date.now(), n: score >= PASS ? Math.min((L.review?.n || 0) + 1, REVIEW_DAYS.length - 1) : 0 };
+    }
+  });
+}
+
 // Lưu kết quả một phần bài học. Đúng phần của buổi hôm nay thì đánh dấu luôn trong Hôm nay.
 export function finishLesson(level, id, part, data = {}) {
   updateProgress((p) => {

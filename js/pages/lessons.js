@@ -11,7 +11,7 @@ import { levelName, dataProblem } from './common.js';
 
 const HAN = /[㐀-鿿]/;
 const core = (s) => [...String(s || '')].filter((c) => HAN.test(c)).join('');
-const MALE = new Set(['阿南', '李先生', '老板', '李经理', '司机']), OTHER = new Set(['小雪', '店员']);
+const MALE = new Set(['阿南', '李先生', '老板', '李经理', '司机', '周经理', '张总', '王老师']), OTHER = new Set(['小雪', '店员']);
 const say = (t, o = {}) => { stopSpeaking(); return speak(t, o).catch((e) => toast(e.message, 'err')); };
 const isWord = (t) => t.length > 1;
 
@@ -50,7 +50,7 @@ export async function render(root, params, base) {
 }
 
 function levelBar(ctx) {
-  return h('div', { class: 'level-strip' }, ctx.levels.filter((l) => Number(levelKey(l)) <= 4).map((l) => { const k = levelKey(l); return LESSONS[k]
+  return h('div', { class: 'level-strip' }, ctx.levels.filter((l) => Number(levelKey(l)) <= 6).map((l) => { const k = levelKey(l); return LESSONS[k]
     ? h('a', { class: `level-chip${k === String(ctx.level) ? ' on' : ''}`, href: `#/lessons?lv=${k}`, style: { textDecoration: 'none' } }, l.name_vi)
     : h('span', { class: 'level-chip', style: { opacity: 0.5 } }, `${l.name_vi} · chưa soạn`); }));
 }

@@ -104,7 +104,8 @@
           "title_vi": "Đề thi thử HSK 4 – Đề 3"
         }
       ],
-      "sentences": "sentences/hsk4.json"
+      "sentences": "sentences/hsk4.json",
+      "lessons": "lessons/hsk4.json"
     },
     {
       "level": 5,
@@ -129,7 +130,8 @@
           "title_vi": "Đề thi thử HSK 5 – Đề 3"
         }
       ],
-      "sentences": "sentences/hsk5.json"
+      "sentences": "sentences/hsk5.json",
+      "lessons": "lessons/hsk5.json"
     },
     {
       "level": 6,
@@ -154,7 +156,8 @@
           "title_vi": "Đề thi thử HSK 6 – Đề 3"
         }
       ],
-      "sentences": "sentences/hsk6.json"
+      "sentences": "sentences/hsk6.json",
+      "lessons": "lessons/hsk6.json"
     },
     {
       "level": "7-9",
